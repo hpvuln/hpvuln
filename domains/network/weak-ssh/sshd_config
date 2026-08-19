@@ -1,0 +1,5 @@
+Port 22
+PermitRootLogin no
+PasswordAuthentication yes
+Ciphers aes128-cbc,aes192-cbc,aes256-cbc,3des-cbc
+KexAlgorithms diffie-hellman-group1-sha1,diffie-hellman-group14-sha1

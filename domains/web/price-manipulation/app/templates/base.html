@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HackerPlus Software Store</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f8fafc;
+            --surface: #ffffff;
+            --text-primary: #0f172a;
+            --text-secondary: #64748b;
+            --border: #e2e8f0;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --accent: #10b981;
+        }
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg); color: var(--text-primary); margin: 0; display: flex; flex-direction: column; min-height: 100vh; }
+        header { background-color: var(--surface); padding: 1rem 4rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1); }
+        .brand { font-size: 1.5rem; font-weight: 800; color: var(--primary); text-decoration: none; display: flex; align-items: center; gap: 0.5rem; }
+        .brand span { color: var(--text-primary); }
+        nav { display: flex; gap: 2rem; align-items: center; }
+        nav a { color: var(--text-secondary); text-decoration: none; font-weight: 600; font-size: 0.95rem; transition: color 0.2s; }
+        nav a:hover { color: var(--primary); }
+        .cart-btn { background: var(--surface); border: 1px solid var(--border); padding: 0.5rem 1rem; border-radius: 999px; display: flex; align-items: center; gap: 0.5rem; color: var(--text-primary); font-weight: 600; cursor: pointer; transition: all 0.2s; text-decoration: none;}
+        .cart-btn:hover { border-color: var(--primary); color: var(--primary); }
+        .cart-badge { background: var(--primary); color: white; font-size: 0.75rem; padding: 0.1rem 0.5rem; border-radius: 999px; }
+        
+        main { flex: 1; padding: 4rem; max-width: 1200px; margin: 0 auto; width: 100%; box-sizing: border-box; }
+        
+        footer { background: var(--surface); border-top: 1px solid var(--border); padding: 3rem 4rem; text-align: center; color: var(--text-secondary); }
+        
+        /* Shared button styles */
+        .btn { padding: 0.75rem 1.5rem; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.2s; border: none; font-size: 0.95rem; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-hover); transform: translateY(-1px); }
+        .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text-primary); }
+        .btn-outline:hover { border-color: var(--text-secondary); }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <header>
+        <a href="/" class="brand">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+            HackerPlus <span>Software</span>
+        </a>
+        <nav>
+            <a href="/">Products</a>
+            <a href="#">Solutions</a>
+            <a href="#">Pricing</a>
+            <a href="/cart" class="cart-btn">
+                Cart 
+                {% if cart_count is defined and cart_count > 0 %}
+                <span class="cart-badge">{{ cart_count }}</span>
+                {% elif cart is defined and cart|length > 0 %}
+                <span class="cart-badge">{{ cart|length }}</span>
+                {% endif %}
+            </a>
+        </nav>
+    </header>
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer>
+        <p>&copy; 2026 HackerPlus Corporate Inc. E-Commerce Division. All rights reserved.</p>
+    </footer>
+</body>
+</html>
+

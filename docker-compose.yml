@@ -1,0 +1,362 @@
+version: '3.8'
+
+services:
+  registry:
+    build: ./registry
+    ports:
+      - "3100:3100"
+    env_file: .env
+
+  web-sqli-basic:
+    build: ./domains/web/sqli-basic
+    ports:
+      - "8001:8080"
+    networks:
+      - net_web_001
+    environment:
+      - LAB_FLAG=${LAB_FLAG_WEB_SQLI_BASIC:-FLAG{DEFAULT_NOT_SET}}
+    restart: unless-stopped
+
+  web-xss-reflected:
+    build: ./domains/web/xss-reflected
+    ports:
+      - "8101:8080"
+    networks:
+      - net_web_026
+    environment:
+      - LAB_FLAG=${LAB_FLAG_WEB_XSS_REFLECTED:-FLAG{DEFAULT_NOT_SET}}
+    restart: unless-stopped
+
+  web-ssrf-basic:
+    build: ./domains/web/ssrf-basic
+    ports:
+      - "8222:8080"
+    networks:
+      - net_web_065
+    environment:
+      - LAB_FLAG=${LAB_FLAG_WEB_SSRF_BASIC:-FLAG{DEFAULT_NOT_SET}}
+    restart: unless-stopped
+
+  web-xxe-basic:
+    build: ./domains/web/xxe-basic
+    ports:
+      - "8226:8080"
+    networks:
+      - net_web_069
+    environment:
+      - LAB_FLAG=${LAB_FLAG_WEB_XXE_BASIC:-FLAG{DEFAULT_NOT_SET}}
+    restart: unless-stopped
+
+  web-ssti-jinja2:
+    build: ./domains/web/ssti-jinja2
+    ports:
+      - "8230:8080"
+    networks:
+      - net_web_073
+    environment:
+      - LAB_FLAG=${LAB_FLAG_WEB_SSTI_JINJA2:-FLAG{DEFAULT_NOT_SET}}
+    restart: unless-stopped
+
+  web-jwt-alg-none:
+    build: ./domains/web/jwt-alg-none
+    ports:
+      - "8215:8080"
+    networks:
+      - net_web_058
+    environment:
+      - LAB_FLAG=${LAB_FLAG_WEB_JWT_ALG_NONE:-FLAG{DEFAULT_NOT_SET}}
+    restart: unless-stopped
+
+  web-cors-misconfigured:
+    build: ./domains/web/cors-misconfigured
+    ports:
+      - "8212:8080"
+    networks:
+      - net_web_055
+    environment:
+      - LAB_FLAG=${LAB_FLAG_WEB_CORS_MISCONFIGURED:-FLAG{DEFAULT_NOT_SET}}
+    restart: unless-stopped
+
+  web-prototype-pollution-server:
+    build: ./domains/web/prototype-pollution-server
+    ports:
+      - "8239:8080"
+    networks:
+      - net_web_082
+    environment:
+      - LAB_FLAG=${LAB_FLAG_WEB_PROTOTYPE_POLLUTION_SERVER:-FLAG{DEFAULT_NOT_SET}}
+    restart: unless-stopped
+
+  web-graphql-injection:
+    build: ./domains/web/graphql-injection
+    ports:
+      - "8219:8080"
+    networks:
+      - net_web_062
+    environment:
+      - LAB_FLAG=${LAB_FLAG_WEB_GRAPHQL_INJECTION:-FLAG{DEFAULT_NOT_SET}}
+    restart: unless-stopped
+
+  web-path-traversal:
+    build: ./domains/web/path-traversal
+    ports:
+      - "8117:8080"
+    networks:
+      - net_web_042
+    environment:
+      - LAB_FLAG=${LAB_FLAG_WEB_PATH_TRAVERSAL:-FLAG{DEFAULT_NOT_SET}}
+    restart: unless-stopped
+
+  web-cmd-injection:
+    build: ./domains/web/cmd-injection
+    ports:
+      - "8209:8080"
+    networks:
+      - net_web_052
+    environment:
+      - LAB_FLAG=${LAB_FLAG_WEB_CMD_INJECTION:-FLAG{DEFAULT_NOT_SET}}
+    restart: unless-stopped
+
+  web-idor:
+    build: ./domains/web/idor-direct
+    ports:
+      - "8109:8080"
+    networks:
+      - net_web_034
+    environment:
+      - LAB_FLAG=${LAB_FLAG_WEB_IDOR:-FLAG{DEFAULT_NOT_SET}}
+    restart: unless-stopped
+
+  web-host-header:
+    build: ./domains/web/host-header-injection
+    ports:
+      - "8242:8080"
+    networks:
+      - net_web_085
+    environment:
+      - LAB_FLAG=${LAB_FLAG_WEB_HOST_HEADER:-FLAG{DEFAULT_NOT_SET}}
+    restart: unless-stopped
+
+  web-file-upload:
+    build: ./domains/web/file-upload-unrestricted
+    ports:
+      - "8248:8080"
+    networks:
+      - net_web_091
+    environment:
+      - LAB_FLAG=${LAB_FLAG_WEB_FILE_UPLOAD:-FLAG{DEFAULT_NOT_SET}}
+    restart: unless-stopped
+
+  api-bola:
+    build: ./domains/api/bola-rest
+    ports:
+      - "9101:8080"
+    networks:
+      - net_api_200
+    environment:
+      - LAB_FLAG=${LAB_FLAG_API_BOLA:-FLAG{DEFAULT_NOT_SET}}
+    restart: unless-stopped
+
+  api-bfla:
+    build: ./domains/api/bfla
+    ports:
+      - "9206:8080"
+    networks:
+      - net_api_201
+    environment:
+      - LAB_FLAG=${LAB_FLAG_API_BFLA:-FLAG{DEFAULT_NOT_SET}}
+    restart: unless-stopped
+
+  api-mass-assignment:
+    build: ./domains/api/mass-assignment
+    ports:
+      - "9205:8080"
+    networks:
+      - net_api_202
+    environment:
+      - LAB_FLAG=${LAB_FLAG_API_MASS_ASSIGNMENT:-FLAG{DEFAULT_NOT_SET}}
+    restart: unless-stopped
+
+  api-jwt-kid:
+    build: ./domains/api/jwt-kid-sqli
+    ports:
+      - "9203:8080"
+    networks:
+      - net_api_203
+    environment:
+      - LAB_FLAG=${LAB_FLAG_API_JWT_KID:-FLAG{DEFAULT_NOT_SET}}
+    restart: unless-stopped
+
+  api-graphql-bola:
+    build: ./domains/api/graphql-bola
+    ports:
+      - "9207:8080"
+    networks:
+      - net_api_204
+    environment:
+      - LAB_FLAG=${LAB_FLAG_API_GRAPHQL_BOLA:-FLAG{DEFAULT_NOT_SET}}
+    restart: unless-stopped
+
+  mob-insecure-storage:
+    build: ./domains/mobile/insecure-storage
+    ports:
+      - "10101:8080"
+    networks:
+      - net_mob_300
+    environment:
+      - LAB_FLAG=${LAB_FLAG_MOB_INSECURE_STORAGE:-FLAG{DEFAULT_NOT_SET}}
+    restart: unless-stopped
+
+  mob-ssl-pinning:
+    build: ./domains/mobile/ssl-pinning
+    ports:
+      - "10201:8080"
+    networks:
+      - net_mob_301
+    environment:
+      - LAB_FLAG=${LAB_FLAG_MOB_SSL_PINNING:-FLAG{DEFAULT_NOT_SET}}
+    restart: unless-stopped
+
+  net-ftp-anon:
+    build: ./domains/network/ftp-anon
+    ports:
+      - "11006:21"
+    networks:
+      - net_net_400
+    environment:
+      - LAB_FLAG=${LAB_FLAG_NET_FTP_ANON:-FLAG{DEFAULT_NOT_SET}}
+    restart: unless-stopped
+
+  net-telnet:
+    build: ./domains/network/telnet-cleartext
+    ports:
+      - "11007:8023"
+    networks:
+      - net_net_401
+    environment:
+      - LAB_FLAG=${LAB_FLAG_NET_TELNET:-FLAG{DEFAULT_NOT_SET}}
+    restart: unless-stopped
+
+  net-snmp:
+    build: ./domains/network/snmp-default
+    ports:
+      - "11003:161/udp"
+    networks:
+      - net_net_402
+    environment:
+      - LAB_FLAG=${LAB_FLAG_NET_SNMP:-FLAG{DEFAULT_NOT_SET}}
+    restart: unless-stopped
+
+  net-ssh-weak:
+    build: ./domains/network/weak-ssh
+    ports:
+      - "11201:22"
+    networks:
+      - net_net_403
+    environment:
+      - LAB_FLAG=${LAB_FLAG_NET_SSH_WEAK:-FLAG{DEFAULT_NOT_SET}}
+    restart: unless-stopped
+
+  net-smtp-relay:
+    build: ./domains/network/smtp-open-relay
+    ports:
+      - "11005:2525"
+    networks:
+      - net_net_404
+    environment:
+      - LAB_FLAG=${LAB_FLAG_NET_SMTP_RELAY:-FLAG{DEFAULT_NOT_SET}}
+    restart: unless-stopped
+
+
+  web-price-manipulation:
+    build: ./domains/web/price-manipulation
+    ports:
+      - "8250:8080"
+    networks:
+      - net_web_050
+    environment:
+      - LAB_FLAG=${LAB_FLAG:-FLAG{DEFAULT_NOT_SET}}
+    restart: unless-stopped
+
+networks:
+  net_web_001:
+    driver: bridge
+    internal: true
+  net_web_026:
+    driver: bridge
+    internal: true
+  net_web_065:
+    driver: bridge
+    internal: true
+  net_web_069:
+    driver: bridge
+    internal: true
+  net_web_073:
+    driver: bridge
+    internal: true
+  net_web_058:
+    driver: bridge
+    internal: true
+  net_web_055:
+    driver: bridge
+    internal: true
+  net_web_082:
+    driver: bridge
+    internal: true
+  net_web_062:
+    driver: bridge
+    internal: true
+  net_web_042:
+    driver: bridge
+    internal: true
+  net_web_052:
+    driver: bridge
+    internal: true
+  net_web_034:
+    driver: bridge
+    internal: true
+  net_web_085:
+    driver: bridge
+    internal: true
+  net_web_091:
+    driver: bridge
+    internal: true
+  net_api_200:
+    driver: bridge
+    internal: true
+  net_api_201:
+    driver: bridge
+    internal: true
+  net_api_202:
+    driver: bridge
+    internal: true
+  net_api_203:
+    driver: bridge
+    internal: true
+  net_api_204:
+    driver: bridge
+    internal: true
+  net_mob_300:
+    driver: bridge
+    internal: true
+  net_mob_301:
+    driver: bridge
+    internal: true
+  net_net_400:
+    driver: bridge
+    internal: true
+  net_net_401:
+    driver: bridge
+    internal: true
+  net_net_402:
+    driver: bridge
+    internal: true
+  net_net_403:
+    driver: bridge
+    internal: true
+  net_net_404:
+    driver: bridge
+    internal: true
+
+  net_web_050:
+    driver: bridge
