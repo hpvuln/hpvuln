@@ -1,0 +1,27 @@
+[
+  [
+    "k8s-k8s_pod_es-001",
+    "VULN-K8S_POD_ESCAPE",
+    "hpvuln-k8s"
+  ],
+  [
+    "k8s-k8s_secret-001",
+    "VULN-K8S_SECRETS_EXP",
+    "hpvuln-k8s"
+  ],
+  [
+    "k8s-k8s_tiller-001",
+    "VULN-K8S_TILLER_EXPO",
+    "hpvuln-k8s"
+  ],
+  [
+    "k8s-k8s_dashbo-001",
+    "VULN-K8S_DASHBOARD_U",
+    "hpvuln-k8s"
+  ],
+  [
+    "k8s-docker_soc-001",
+    "VULN-DOCKER_SOCKET_E",
+    "hpvuln-k8s"
+  ]
+]

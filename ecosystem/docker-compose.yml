@@ -1,0 +1,169 @@
+services:
+  core:
+    build: ./core
+    ports:
+      - "80:80"
+    networks:
+      - hpvuln_network
+    restart: always
+
+  shop:
+    build: ./shop
+    volumes:
+      - hpvuln_data:/data
+    ports:
+      - "8081:8080"
+    networks:
+      - hpvuln_network
+    environment:
+      - LAB_FLAG=HPVULN{shop_local_test_flag_9982}
+    restart: always
+
+  bank:
+    build: ./bank
+    volumes:
+      - hpvuln_data:/data
+    ports:
+      - "8082:8080"
+    networks:
+      - hpvuln_network
+    environment:
+      - LAB_FLAG=HPVULN{bank_race_condition_flag_8412}
+    restart: always
+
+  portal:
+    build: ./portal
+    volumes:
+      - hpvuln_data:/data
+    ports:
+      - "8083:8080"
+    networks:
+      - hpvuln_network
+    environment:
+      - LAB_FLAG=HPVULN{connect_portal_flag_777}
+    restart: always
+
+  api:
+    build: ./api
+    volumes:
+      - hpvuln_data:/data
+    ports:
+      - "8084:8080"
+    networks:
+      - hpvuln_network
+    environment:
+      - LAB_FLAG=HPVULN{api_gateway_flag_555}
+    restart: always
+
+  graph:
+    build: ./graph
+    volumes:
+      - hpvuln_data:/data
+    ports:
+      - "8085:8080"
+    networks:
+      - hpvuln_network
+    restart: always
+
+  mobile_api:
+    build: ./mobile_api
+    volumes:
+      - hpvuln_data:/data
+    ports:
+      - "8086:8080"
+    networks:
+      - hpvuln_network
+    environment:
+      - LAB_FLAG=HPVULN{mobile_api_flag_444}
+    restart: always
+
+  infra:
+    build: ./infra
+    volumes:
+      - hpvuln_data:/data
+    ports:
+      - "8087:8080"
+    networks:
+      - hpvuln_network
+    environment:
+      - LAB_FLAG=HPVULN{infra_flag_123}
+    restart: always
+
+  registry:
+    build: ./registry
+    ports:
+      - "3100:8080"
+    networks:
+      - hpvuln_network
+    environment:
+      - HPVULN_INTEGRATION_SECRET=dev-secret-key
+    restart: always
+
+  cloud:
+    build: ./cloud
+    volumes:
+      - hpvuln_data:/data
+    ports:
+      - "8088:8080"
+    networks:
+      - hpvuln_network
+    environment:
+      - LAB_FLAG=HPVULN{cloud_flag_999}
+    restart: always
+
+  ad:
+    build: ./ad
+    volumes:
+      - hpvuln_data:/data
+    ports:
+      - "8089:8080"
+    networks:
+      - hpvuln_network
+    environment:
+      - LAB_FLAG=HPVULN{ad_flag_777}
+    restart: always
+
+  k8s:
+    build: ./k8s
+    volumes:
+      - hpvuln_data:/data
+    ports:
+      - "8090:8080"
+    networks:
+      - hpvuln_network
+    environment:
+      - LAB_FLAG=HPVULN{k8s_flag_321}
+    restart: always
+
+  wifi:
+    build: ./wifi
+    volumes:
+      - hpvuln_data:/data
+    ports:
+      - "8091:8080"
+    networks:
+      - hpvuln_network
+    environment:
+      - LAB_FLAG=HPVULN{wifi_flag_111}
+    restart: always
+
+  ci:
+    build: ./ci
+    volumes:
+      - hpvuln_data:/data
+    ports:
+      - "8092:8080"
+    networks:
+      - hpvuln_network
+    environment:
+      - LAB_FLAG=HPVULN{ci_flag_222}
+    restart: always
+
+networks:
+  hpvuln_network:
+    driver: bridge
+
+
+
+volumes:
+  hpvuln_data:

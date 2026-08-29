@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="display: flex; justify-content: center; align-items: center; min-height: 60vh;">
+    <div style="width: 100%; max-width: 400px; text-align: center;">
+        <img src="/static/images/logo.png?v=3" style="height: 60px; margin-bottom: 1rem;" alt="HPVuln"><h2 style="font-size: 2rem; font-weight: 600; margin-bottom: 2rem;">Sign in to HPVuln</h2>
+        <form method="POST">
+            <div style="margin-bottom: 1rem; text-align: left;">
+                <input type="text" name="username" placeholder="HPVuln ID" required style="padding: 1.2rem; font-size: 1.1rem; border-radius: 12px;">
+            </div>
+            <div style="margin-bottom: 2rem; text-align: left;">
+                <input type="password" name="password" placeholder="Password" required style="padding: 1.2rem; font-size: 1.1rem; border-radius: 12px;">
+            </div>
+            <button type="submit" class="btn" style="width: 100%; padding: 1.2rem; font-size: 1.1rem; border-radius: 12px; margin-bottom: 1.5rem;">Sign In</button>
+        </form>
+        <div style="font-size: 0.95rem;">
+            <span style="color: var(--text-muted);">Don't have a HPVuln ID?</span> <a href="{{ url_for('register') }}" style="color: var(--primary); text-decoration: none;">Create yours now.</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+

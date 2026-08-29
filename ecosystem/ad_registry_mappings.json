@@ -1,0 +1,37 @@
+[
+  [
+    "ad-ad_kerbero-001",
+    "VULN-AD_KERBEROASTIN",
+    "hpvuln-ad"
+  ],
+  [
+    "ad-ad_as_rep_-001",
+    "VULN-AD_AS_REP_ROAST",
+    "hpvuln-ad"
+  ],
+  [
+    "ad-ad_dcsync-001",
+    "VULN-AD_DCSYNC",
+    "hpvuln-ad"
+  ],
+  [
+    "ad-ad_pass_th-001",
+    "VULN-AD_PASS_THE_HAS",
+    "hpvuln-ad"
+  ],
+  [
+    "ad-ad_golden_-001",
+    "VULN-AD_GOLDEN_TICKE",
+    "hpvuln-ad"
+  ],
+  [
+    "ad-variant__x-001",
+    "VULN-VARIANT__XSS_IN",
+    "hpvuln-ad"
+  ],
+  [
+    "ad-variant__o-001",
+    "VULN-VARIANT__OPEN_R",
+    "hpvuln-ad"
+  ]
+]

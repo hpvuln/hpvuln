@@ -1,0 +1,320 @@
+
+import os
+import json
+import base64
+from flask import Flask, request, jsonify, make_response, redirect, render_template_string
+
+app = Flask(__name__)
+app.secret_key = 'HPVuln-k8s-secret'
+
+DATABASE = '/data/hpvuln.db'
+
+def get_db():
+    import sqlite3
+    from flask import g
+    db = getattr(g, '_database', None)
+    if db is None:
+        db = g._database = sqlite3.connect(DATABASE)
+        db.row_factory = sqlite3.Row
+    return db
+
+@app.teardown_appcontext
+def close_connection(exception):
+    from flask import g
+    db = getattr(g, '_database', None)
+    if db is not None:
+        db.close()
+
+@app.before_request
+def require_login():
+    from flask import request, session, redirect
+    if request.endpoint not in ['login', 'static'] and 'user_id' not in session:
+        return redirect('/login')
+
+
+@app.before_request
+def intent_waf():
+    from flask import request, abort
+    # 1. Anti-Scanner (Block automated tools)
+    ua = request.headers.get('User-Agent', '').lower()
+    scanners = ['sqlmap', 'nmap', 'zgrab', 'nikto', 'fuzz', 'dirb', 'gobuster', 'masscan', 'acunetix', 'nessus']
+    if any(s in ua for s in scanners):
+        abort(406, "WAF: Automated scanning tool detected. Access blocked.")
+        
+    # 2. Intent Confusion (Block dumb fuzzers mixing payloads)
+    val = str(request.values).lower()
+    if ('union select' in val or 'or 1=1' in val) and ('<script>' in val or 'onerror=' in val):
+        abort(406, "WAF: Conflicting payload intents detected. Are you fuzzing? Be precise.")
+
+@app.route('/login', methods=['GET', 'POST'])
+def login():
+    from flask import request, session, redirect
+    error = None
+    if request.method == 'POST':
+        username = request.form.get('username')
+        password = request.form.get('password')
+        db = get_db()
+        user = db.execute('SELECT * FROM users WHERE username = ? AND password = ?', (username, password)).fetchone()
+        if user:
+            session['user_id'] = user['id']
+            session['username'] = user['username']
+            return redirect('/')
+        else:
+            error = "Invalid SSO Credentials"
+            
+    html = f"""
+    <!DOCTYPE html>
+    <html><head><title>HPVuln SSO Login</title>
+    <style>
+        body {{ font-family: 'Inter', sans-serif; background: #0f172a; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; color: white; }}
+        .card {{ background: #1e293b; padding: 3rem; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); width: 100%; max-width: 400px; text-align: center; }}
+        input {{ width: 100%; padding: 1rem; margin-bottom: 1.5rem; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); background: #0f172a; color: white; box-sizing: border-box; }}
+        .btn {{ width: 100%; padding: 1rem; background: #4f46e5; color: white; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; }}
+    </style>
+    </head><body>
+    <div class="card">
+        <img src="/static/images/logo.png?v=3" style="height: 60px; margin-bottom: 2rem;" alt="HPVuln">
+        <h2 style="margin-top: 0;">Global Enterprise SSO</h2>
+        {{ f'<p style="color: #ef4444; margin-bottom: 1rem;">{{error}}</p>' if error else '' }}
+        <form method="POST">
+            <input type="text" name="username" placeholder="HPVuln ID" required>
+            <input type="password" name="password" placeholder="Password" required>
+            <button type="submit" class="btn">Authenticate</button>
+        </form>
+    </div>
+    </body></html>
+    """
+    return html
+
+@app.route('/logout')
+def logout():
+    from flask import session, redirect
+    session.clear()
+    return redirect('/login')
+
+@app.errorhandler(404)
+def page_not_found(e):
+    html = """
+    <html><head><title>404 - Not Found</title>
+    <style>body { font-family: 'Inter', sans-serif; background: #0f172a; color: white; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; text-align: center; }</style>
+    </head><body>
+    <div>
+        <h1 style="font-size: 5rem; margin-bottom: 0;">404</h1>
+        <p style="font-size: 1.5rem; color: #94a3b8;">The requested API endpoint or service does not exist.</p>
+        <a href="/" style="display: inline-block; margin-top: 2rem; padding: 1rem 2rem; background: #6366f1; color: white; text-decoration: none; border-radius: 8px; font-weight: 500;">Return Home</a>
+    </div>
+    </body></html>
+    """
+    return html, 404
+
+@app.errorhandler(500)
+def internal_server_error(e):
+    html = """
+    <html><head><title>500 - Internal Server Error</title>
+    <style>body { font-family: 'Inter', sans-serif; background: #0f172a; color: white; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; text-align: center; }</style>
+    </head><body>
+    <div>
+        <h1 style="font-size: 5rem; margin-bottom: 0;">500</h1>
+        <p style="font-size: 1.5rem; color: #94a3b8;">Internal Service Error. Execution failed.</p>
+        <a href="/" style="display: inline-block; margin-top: 2rem; padding: 1rem 2rem; background: #6366f1; color: white; text-decoration: none; border-radius: 8px; font-weight: 500;">Return Home</a>
+    </div>
+    </body></html>
+    """
+    return html, 500
+
+
+HTML_TEMPLATE = '''
+<!DOCTYPE html>
+<html>
+<head><title>Cluster UI</title>
+<style>
+    body { font-family: 'Consolas', monospace; margin: 0; background: #1e1e1e; color: #d4d4d4; }
+    .header { background: #3279cb; color: white; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; }
+    .header h1 { margin: 0; font-size: 1.5rem; }
+    .nav { background: #252526; padding: 0.5rem 2rem; border-bottom: 1px solid #3e3e42; }
+    .nav a { color: #4fc1ff; text-decoration: none; margin-right: 1rem; font-weight: bold; }
+    .content { padding: 2rem; max-width: 1000px; margin: 0 auto; }
+    .card { background: #2d2d30; padding: 1.5rem; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.5); margin-bottom: 1.5rem; border-left: 4px solid #3279cb; }
+    pre { background: #1e1e1e; padding: 10px; border: 1px solid #3e3e42; overflow-x: auto; }
+</style>
+</head>
+<body>
+    <div class="header">
+        <h1>K8s Cluster Management</h1>
+        <span>Cluster: k8s.hpvuln.local</span>
+    </div>
+    <div class="nav">
+        <a href="/">Overview</a>
+        <a href="/namespaces">Namespaces</a>
+        <a href="/pods">Pods</a>
+        <a href="/secrets">Secrets (Admin)</a>
+    </div>
+    <div class="content">
+        <div class="card">
+            {{ content|safe }}
+        </div>
+    </div>
+</body>
+</html>
+'''
+
+
+
+@app.route('/', methods=['GET'])
+def index():
+    from flask import render_template_string
+    name = "K8S SERVICE"
+    html = """
+    <!DOCTYPE html>
+    <html lang='en'>
+    <head>
+        <meta charset='UTF-8'>
+        <meta name='viewport' content='width=device-width, initial-scale=1.0'>
+        <title>HPVuln | {{ name }}</title>
+        <link href='https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap' rel='stylesheet'>
+        <style>
+            :root { --bg: #f8fafc; --surface: #ffffff; --text: #0f172a; --muted: #64748b; --primary: #2563eb; --border: #e2e8f0; }
+            body { margin: 0; background-color: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; display: flex; flex-direction: column; min-height: 100vh; }
+            
+            header { padding: 1.5rem 4rem; background: var(--surface); border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+            .brand { display: flex; align-items: center; gap: 0.75rem; font-weight: 700; font-size: 1.25rem; color: #000; letter-spacing: -0.5px; }
+            .status-badge { display: flex; align-items: center; gap: 0.5rem; background: #ecfdf5; color: #059669; padding: 0.4rem 1rem; border-radius: 99px; font-size: 0.85rem; font-weight: 600; border: 1px solid #a7f3d0; }
+            .status-dot { width: 8px; height: 8px; background: #10b981; border-radius: 50%; }
+            
+            main { flex: 1; padding: 4rem; max-width: 1000px; margin: 0 auto; width: 100%; }
+            .header-content { margin-bottom: 3rem; }
+            h1 { font-size: 2.5rem; font-weight: 700; letter-spacing: -1px; margin: 0 0 1rem 0; color: var(--text); }
+            p.subtitle { font-size: 1.1rem; color: var(--muted); max-width: 700px; line-height: 1.6; margin: 0; }
+            
+            .dashboard-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 2.5rem; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
+            
+            .service-info { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 2rem; margin-bottom: 2rem; padding-bottom: 2rem; border-bottom: 1px solid var(--border); }
+            .info-group label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.5rem; }
+            .info-group div { font-size: 1.1rem; font-weight: 500; }
+            
+            .actions { display: flex; gap: 1rem; }
+            .btn { padding: 0.75rem 1.5rem; border-radius: 8px; font-weight: 500; cursor: pointer; text-decoration: none; display: inline-block; transition: all 0.2s; }
+            .btn-primary { background: var(--primary); color: white; border: none; }
+            .btn-primary:hover { background: #1d4ed8; }
+            .btn-secondary { background: white; color: var(--text); border: 1px solid var(--border); }
+            .btn-secondary:hover { background: #f1f5f9; }
+            
+            .endpoints-list { margin-top: 2rem; }
+            .endpoints-list h3 { font-size: 1.1rem; margin-bottom: 1rem; }
+            .endpoint-item { display: flex; align-items: center; gap: 1rem; padding: 1rem; background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 0.5rem; font-family: monospace; font-size: 0.9rem; }
+            .method { background: #e0e7ff; color: #4338ca; padding: 0.2rem 0.5rem; border-radius: 4px; font-weight: 600; font-size: 0.8rem; }
+        </style>
+    </head>
+    <body>
+        <header>
+            <div class='brand'>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"></path><path d="M2 17l10 5 10-5"></path><path d="M2 12l10 5 10-5"></path></svg>
+                HPVuln
+            </div>
+            <div class='status-badge'>
+                <div class='status-dot'></div>
+                Service Active
+            </div>
+        </header>
+        
+        <main>
+            <div class="header-content">
+                <h1>{{ name }}</h1>
+                <p class='subtitle'>Internal service management dashboard. Ensure all API requests to this endpoint include valid HPVuln IAM authorization headers.</p>
+            </div>
+            
+            <div class='dashboard-card'>
+                <div class="service-info">
+                    <div class="info-group">
+                        <label>Service Status</label>
+                        <div style="color: #059669; display: flex; align-items: center; gap: 0.5rem;">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                            Operational
+                        </div>
+                    </div>
+                    <div class="info-group">
+                        <label>Access Level</label>
+                        <div>Internal Only (VPC)</div>
+                    </div>
+                    <div class="info-group">
+                        <label>Documentation</label>
+                        <a href="#" style="color: var(--primary); text-decoration: none;">View Swagger UI &rarr;</a>
+                    </div>
+                </div>
+                
+                <div class="actions">
+                    <button class="btn btn-primary">Generate API Key</button>
+                    <button class="btn btn-secondary">View Audit Logs</button>
+                </div>
+            </div>
+        </main>
+    </body>
+    </html>
+    """
+    return render_template_string(html, name=name)
+
+
+
+@app.route('/api/v1/namespaces/default/user_profile/deployments_0a3c', methods=['GET', 'POST'])
+def k8s_0_k8s_pod_escape():
+    # Vulnerability: K8s Pod Escape
+    # Mapped to: User Profile
+    data = request.args.get('data', '') or request.form.get('data', '') or (request.json.get('data', '') if request.is_json else '')
+
+    # VULNERABLE Pod Escape (Simulating a privileged pod execution context)
+    result = "Executing command in privileged pod context... Host filesystem mounted at /host. Capability SYS_ADMIN granted."
+
+    content = f"<h2>User Profile</h2><h3>Diagnostic: K8s Pod Escape</h3><pre>{result}</pre>"
+    return render_template_string(HTML_TEMPLATE, content=content)
+
+@app.route('/api/v1/namespaces/default/checkout_process/pods_6e38', methods=['GET', 'POST'])
+def k8s_1_k8s_secrets_exposure():
+    # Vulnerability: K8s Secrets Exposure
+    # Mapped to: Checkout Process
+    data = request.args.get('data', '') or request.form.get('data', '') or (request.json.get('data', '') if request.is_json else '')
+
+    # VULNERABLE K8s Secrets Exposure (Simulating an API endpoint returning base64 secrets)
+    result = '{"apiVersion": "v1", "kind": "Secret", "data": {"token": "aHB2dWxue2s4c19zZWNyZXRfOWFmOH0="}}'
+
+    content = f"<h2>Checkout Process</h2><h3>Diagnostic: K8s Secrets Exposure</h3><pre>{result}</pre>"
+    return render_template_string(HTML_TEMPLATE, content=content)
+
+@app.route('/api/v1/namespaces/default/search_feature/deployments_ad76', methods=['GET', 'POST'])
+def k8s_2_k8s_tiller_exposure():
+    # Vulnerability: K8s Tiller Exposure
+    # Mapped to: Search Feature
+    data = request.args.get('data', '') or request.form.get('data', '') or (request.json.get('data', '') if request.is_json else '')
+
+    # VULNERABLE Tiller Exposure (Simulating exposed Helm Tiller gRPC API)
+    result = "Tiller gRPC endpoint responding on 44134 without mutual TLS. Ready to deploy Helm charts."
+
+    content = f"<h2>Search Feature</h2><h3>Diagnostic: K8s Tiller Exposure</h3><pre>{result}</pre>"
+    return render_template_string(HTML_TEMPLATE, content=content)
+
+@app.route('/api/v1/namespaces/default/authentication_gateway/verify_3f78', methods=['GET', 'POST'])
+def k8s_3_k8s_dashboard_unauthenticated():
+    # Vulnerability: K8s Dashboard Unauthenticated
+    # Mapped to: Authentication Gateway
+    data = request.args.get('data', '') or request.form.get('data', '') or (request.json.get('data', '') if request.is_json else '')
+
+    # VULNERABLE K8s Dashboard (Simulating unauthenticated access to the dashboard)
+    result = "Dashboard access granted. No ServiceAccount bearer token required. Cluster-admin rights assumed."
+
+    content = f"<h2>Authentication Gateway</h2><h3>Diagnostic: K8s Dashboard Unauthenticated</h3><pre>{result}</pre>"
+    return render_template_string(HTML_TEMPLATE, content=content)
+
+@app.route('/api/v1/namespaces/default/search_feature/nodes_0ec9', methods=['GET', 'POST'])
+def k8s_4_docker_socket_exposure():
+    # Vulnerability: Docker Socket Exposure
+    # Mapped to: Search Feature
+    data = request.args.get('data', '') or request.form.get('data', '') or (request.json.get('data', '') if request.is_json else '')
+
+    # VULNERABLE Docker Socket Exposure (Simulating /var/run/docker.sock mounted in the container)
+    result = "Docker daemon socket available at /var/run/docker.sock. Ready to spawn sibling containers."
+
+    content = f"<h2>Search Feature</h2><h3>Diagnostic: Docker Socket Exposure</h3><pre>{result}</pre>"
+    return render_template_string(HTML_TEMPLATE, content=content)
+
+if __name__ == '__main__':
+    app.run(host='0.0.0.0', port=8080)
+

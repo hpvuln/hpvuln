@@ -1,0 +1,22 @@
+[
+  [
+    "ci-jenkins_un-001",
+    "VULN-JENKINS_UNAUTHE",
+    "hpvuln-ci"
+  ],
+  [
+    "ci-gitlab_ci_-001",
+    "VULN-GITLAB_CI_RUNNE",
+    "hpvuln-ci"
+  ],
+  [
+    "ci-dependency-001",
+    "VULN-DEPENDENCY_CONF",
+    "hpvuln-ci"
+  ],
+  [
+    "ci-malicious_-001",
+    "VULN-MALICIOUS_NPM_P",
+    "hpvuln-ci"
+  ]
+]

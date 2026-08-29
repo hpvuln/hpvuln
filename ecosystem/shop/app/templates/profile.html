@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="max-width: 800px; margin: 0 auto; padding-top: 2rem;">
+    <h2 style="font-size: 2.5rem; font-weight: 600; margin-bottom: 3rem; text-align: center;">Account Dashboard</h2>
+    
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 2rem;">
+        <div class="card" style="padding: 3rem; text-align: center;">
+            <div style="width: 80px; height: 80px; background: var(--bg); border-radius: 50%; display: flex; justify-content: center; align-items: center; margin: 0 auto 1.5rem auto; border: 1px solid var(--border);">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--text-muted);"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+            </div>
+            <h3 style="margin-top: 0; font-size: 1.4rem;">{{ user.username }}</h3>
+            <p style="color: var(--text-muted); margin-bottom: 0;">HPVuln ID</p>
+        </div>
+        
+        <div class="card" style="padding: 3rem; text-align: center; background: var(--primary); color: white; border: none;">
+            <div style="width: 80px; height: 80px; background: rgba(255,255,255,0.1); border-radius: 50%; display: flex; justify-content: center; align-items: center; margin: 0 auto 1.5rem auto;">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+            </div>
+            <h3 style="margin-top: 0; font-size: 2.5rem; margin-bottom: 0.5rem; color: white;">{{ user.loyalty_points }}</h3>
+            <p style="color: rgba(255,255,255,0.8); margin-bottom: 0;">Rewards Points Available</p>
+        </div>
+    </div>
+    
+    <div class="card" style="padding: 3rem;">
+        <h3 style="margin-top: 0; font-size: 1.4rem; margin-bottom: 1rem;">Order History</h3>
+        <p style="color: var(--text-muted); margin-bottom: 2rem;">Track recent purchases, returns, and delivery status.</p>
+        <a href="/profile/orders" class="btn btn-outline" style="width: 100%; padding: 1.2rem; font-size: 1.1rem; text-align: center; border-radius: 12px; display: block; box-sizing: border-box;">View All Orders</a>
+    </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,17 @@
+[
+  [
+    "wifi-wep_cracki-001",
+    "VULN-WEP_CRACKING",
+    "hpvuln-wifi"
+  ],
+  [
+    "wifi-wpa2_enter-001",
+    "VULN-WPA2_ENTERPRISE",
+    "hpvuln-wifi"
+  ],
+  [
+    "wifi-wps_pin_br-001",
+    "VULN-WPS_PIN_BRUTE_F",
+    "hpvuln-wifi"
+  ]
+]

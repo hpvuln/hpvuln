@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="max-width: 600px; margin: 0 auto; padding-top: 2rem;">
+    <h2 style="font-size: 2.5rem; font-weight: 600; margin-bottom: 2rem; text-align: center;">Checkout</h2>
+    
+    <div style="background: var(--surface); border-radius: 12px; padding: 3rem;">
+        <form action="/checkout" method="POST">
+            <input type="hidden" name="subtotal" value="{{ total }}">
+            
+            <div style="margin-bottom: 3rem;">
+                <h3 style="font-size: 1.4rem; margin-top: 0; margin-bottom: 1.5rem; border-bottom: 1px solid var(--border); padding-bottom: 1rem;">Shipping Options</h3>
+                
+                <label style="display: flex; align-items: center; justify-content: space-between; padding: 1.5rem; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 1rem; cursor: pointer; background: var(--bg);">
+                    <div style="display: flex; align-items: center; gap: 1rem;">
+                        <input type="radio" id="standard" name="shipping_cost" value="5.00" checked style="width: auto;">
+                        <div>
+                            <div style="font-weight: 600;">Standard Delivery</div>
+                            <div style="font-size: 0.85rem; color: var(--text-muted);">Delivers in 3-5 business days</div>
+                        </div>
+                    </div>
+                    <div style="font-weight: 600;">$5.00</div>
+                </label>
+                
+                <label style="display: flex; align-items: center; justify-content: space-between; padding: 1.5rem; border: 1px solid var(--border); border-radius: 8px; cursor: pointer; background: var(--bg);">
+                    <div style="display: flex; align-items: center; gap: 1rem;">
+                        <input type="radio" id="express" name="shipping_cost" value="15.00" style="width: auto;">
+                        <div>
+                            <div style="font-weight: 600;">Express Delivery</div>
+                            <div style="font-size: 0.85rem; color: var(--text-muted);">Delivers tomorrow</div>
+                        </div>
+                    </div>
+                    <div style="font-weight: 600;">$15.00</div>
+                </label>
+            </div>
+            
+            <div style="margin-bottom: 3rem;">
+                <h3 style="font-size: 1.4rem; margin-top: 0; margin-bottom: 1.5rem; border-bottom: 1px solid var(--border); padding-bottom: 1rem;">HPVuln Rewards</h3>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; background: var(--bg); padding: 1.5rem; border-radius: 8px; border: 1px solid var(--border);">
+                    <div>
+                        <div style="font-weight: 600;">Available Points</div>
+                        <div style="font-size: 0.85rem; color: var(--text-muted);">10 points = $1.00 off</div>
+                    </div>
+                    <div style="font-size: 1.5rem; font-weight: 600; color: var(--primary);">{{ user.loyalty_points }}</div>
+                </div>
+                
+                <label style="display: block; font-weight: 500; margin-bottom: 0.5rem;">Points to apply to this order:</label>
+                <input type="number" name="points_applied" value="0" min="0" style="width: 100%; padding: 1.2rem; font-size: 1.1rem; border-radius: 8px; border: 1px solid var(--border);">
+            </div>
+            
+            <button type="submit" class="btn" style="width: 100%; font-size: 1.2rem; padding: 1.2rem; border-radius: 12px; margin-top: 1rem;">Place Order</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+

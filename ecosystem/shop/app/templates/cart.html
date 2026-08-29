@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="max-width: 1000px; margin: 0 auto; padding-top: 2rem;">
+    <h1 style="font-size: 2.5rem; font-weight: 600; margin-bottom: 3rem; text-align: center;">Review your bag.</h1>
+    
+    <div style="display: grid; grid-template-columns: 1fr; gap: 2rem; margin-bottom: 4rem;">
+        
+        <div style="border-top: 1px solid var(--border);">
+            {% if products %}
+                {% for product in products %}
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 2.5rem 0; border-bottom: 1px solid var(--border);">
+                    <div style="display: flex; align-items: center; gap: 2rem;">
+                        <img src="{{ url_for('static', filename='images/' + product.image) }}" alt="{{ product.name }}" style="width: 100px; height: 100px; object-fit: cover; border-radius: 8px;">
+                        <div>
+                            <h3 style="margin: 0 0 0.5rem 0; font-size: 1.4rem;">{{ product.name }}</h3>
+                            <p style="margin: 0; color: var(--text-muted); font-size: 0.95rem;">Product ID: {{ product.id }}</p>
+                        </div>
+                    </div>
+                    <div style="font-weight: 600; font-size: 1.4rem;">${{ "%.2f"|format(product.price) }}</div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div style="padding: 4rem 0; text-align: center;">
+                    <h3 style="font-size: 1.8rem; font-weight: 500; margin-bottom: 1rem;">Your bag is empty.</h3>
+                    <p style="color: var(--text-muted);">Sign in to see if you have any saved items.</p>
+                </div>
+            {% endif %}
+        </div>
+        
+    </div>
+    
+    {% if products %}
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; padding-bottom: 4rem;">
+        <div>
+            <div style="background: var(--surface); border-radius: 12px; padding: 2rem;">
+                <h3 style="margin-top: 0; font-size: 1.2rem;">Apply Promo Code</h3>
+                <form action="/cart/coupon" method="POST" style="display: flex; gap: 1rem; margin-top: 1rem;">
+                    <input type="text" name="code" placeholder="Enter code" style="flex: 1; padding: 1rem; border-radius: 8px; border: 1px solid var(--border);">
+                    <button type="submit" class="btn btn-outline" style="padding: 1rem 1.5rem; border-radius: 8px;">Apply</button>
+                </form>
+            </div>
+            
+            <form action="/cart/clear" method="POST" style="margin-top: 2rem;">
+                <button type="submit" style="background: none; border: none; color: #ef4444; font-size: 0.95rem; cursor: pointer; text-decoration: underline; padding: 0;">Remove all items</button>
+            </form>
+        </div>
+        
+        <div style="padding-left: 2rem;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 1rem; font-size: 1.1rem;">
+                <span>Subtotal</span>
+                <span>${{ "%.2f"|format(total) }}</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 1.5rem; color: #0071e3; font-size: 1.1rem;">
+                <span>Discount</span>
+                <span>-${{ "%.2f"|format(discount) }}</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 2.5rem; font-weight: 600; font-size: 1.8rem; border-top: 1px solid var(--border); padding-top: 1.5rem;">
+                <span>Total</span>
+                <span>${{ "%.2f"|format(final_total) }}</span>
+            </div>
+            
+            <a href="/checkout" class="btn" style="width: 100%; text-align: center; box-sizing: border-box; display: block; padding: 1.2rem; font-size: 1.2rem; border-radius: 12px;">Check Out</a>
+        </div>
+    </div>
+    {% endif %}
+    
+</div>
+{% endblock %}
