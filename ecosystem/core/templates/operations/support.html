@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Support Center | HPVuln{% endblock %}
+{% block content %}
+<section class="ws-head-compact">
+  <div class="container">
+    <span class="section-tag mono">Help Center</span>
+    <h1>Support Tickets</h1>
+    <p>Submit billing, order, technical, or account requests with file attachments, escalation tracking, and feedback ratings.</p>
+  </div>
+</section>
+<section class="ws-section">
+  <div class="container ws-split">
+    <div class="ws-card">
+      <h2>{% if is_agent %}Team Support Queue{% else %}My Tickets{% endif %}</h2>
+      {% if not current_user %}
+        <p class="ws-muted" style="margin-bottom:14px;">Sign in to view ticket history, upload attachments, and communicate with our operations team.</p>
+        <a href="/login?next=/support" class="btn btn-red btn-sm">Sign In</a>
+      {% elif tickets %}
+      <div class="ws-table-wrap">
+        <table class="ws-table">
+          <thead><tr><th>ID</th><th>Subject</th><th>Category</th><th>Priority</th><th>Status</th><th></th></tr></thead>
+          <tbody>
+            {% for t in tickets %}
+            <tr>
+              <td class="mono">{{ t.ticket_uid }}</td>
+              <td>{{ t.subject }}{% if is_agent %}<div class="ws-small">{{ t.owner_name }}</div>{% endif %}</td>
+              <td>{{ t.category|title }}</td>
+              <td><span class="status-chip {{ 'chip-bad' if t.priority == 'urgent' else ('chip-warn' if t.priority == 'high' else '') }}">{{ t.priority }}</span></td>
+              <td><span class="status-chip chip-purple">{{ t.status|replace('_',' ') }}</span></td>
+              <td><a href="/support/{{ t.ticket_uid }}" class="btn btn-ghost btn-sm">Open</a></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+        <p class="ws-muted">No tickets submitted yet.</p>
+      {% endif %}
+    </div>
+
+    <aside class="ws-card ws-card-elev">
+      <h2>Create New Ticket</h2>
+      <form method="post" action="/support" enctype="multipart/form-data" class="ws-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <div class="ws-field"><label for="subject">Subject</label><input id="subject" name="subject" required minlength="4" placeholder="Order delivery update request" /></div>
+        <div class="ws-row">
+          <div class="ws-field">
+            <label for="category">Category</label>
+            <select id="category" name="category">
+              {% for c in categories %}<option value="{{ c }}">{{ c|title }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="ws-field">
+            <label for="priority">Priority</label>
+            <select id="priority" name="priority">
+              {% for p in priorities %}<option value="{{ p }}" {{ 'selected' if p == 'normal' else '' }}>{{ p|title }}</option>{% endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="ws-field"><label for="message">Message</label><textarea id="message" name="message" rows="4" required minlength="8" placeholder="Describe your request in detail..."></textarea></div>
+        <div class="ws-field"><label for="attachment">Attachment (optional, max 5 MB)</label><input id="attachment" name="attachment" type="file" /></div>
+        <button type="submit" class="btn btn-red btn-sm" style="align-self:flex-start;">Submit Ticket</button>
+      </form>
+      <div class="ws-small" style="margin-top:14px;">Email desk: <a href="mailto:support@hpvuln.in" class="prose-link">support@hpvuln.in</a></div>
+    </aside>
+  </div>
+</section>
+{% endblock %}

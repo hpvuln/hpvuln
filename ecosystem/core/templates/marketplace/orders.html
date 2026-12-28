@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}My Orders | HPVuln{% endblock %}
+{% block content %}
+<section class="ws-head-compact">
+  <div class="container">
+    <span class="section-tag mono">Order History</span>
+    <h1>Orders &amp; Tracking</h1>
+    <p>Inspect invoices, follow shipping milestones, or request returns and refunds.</p>
+  </div>
+</section>
+<section class="ws-section">
+  <div class="container">
+    {% if orders %}
+    <div class="ws-card">
+      <div class="ws-table-wrap">
+        <table class="ws-table">
+          <thead><tr><th>Order ID</th><th>Date</th><th>Payment</th><th>Total</th><th>Status</th><th>Tracking</th><th></th></tr></thead>
+          <tbody>
+            {% for o in orders %}
+            <tr>
+              <td class="mono" style="color:#F8FAFC;">{{ o.order_uid }}</td>
+              <td class="ws-small">{{ o.created_at }}</td>
+              <td>{{ o.payment_method|upper }}{% if o.payment_last4 %} · {{ o.payment_last4 }}{% endif %}</td>
+              <td style="font-weight:600;">{{ o.total_cents | money }}</td>
+              <td><span class="status-chip {{ 'chip-ok' if o.status in ('delivered','paid','processing') else ('chip-bad' if o.status == 'cancelled' else 'chip-warn') }}">{{ o.status|replace('_',' ') }}</span></td>
+              <td><a href="/tracking/{{ o.tracking_no }}" class="prose-link mono">{{ o.tracking_no }}</a></td>
+              <td><a href="/orders/{{ o.order_uid }}" class="btn btn-ghost btn-sm">Open</a></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% else %}
+    <div class="ws-card" style="text-align:center; padding:48px;">
+      <h2>No orders yet</h2>
+      <p style="margin:8px 0 18px;">Complete your first checkout to unlock invoices, tracking, and refund workflows.</p>
+      <a href="/marketplace" class="btn btn-red">Browse Marketplace</a>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

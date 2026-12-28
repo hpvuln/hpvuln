@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Verify {{ kind|title }} | HPVuln{% endblock %}
+{% block content %}
+<section class="auth-stage">
+  <div class="auth-box">
+    <span class="section-tag mono">Identity Verification</span>
+    <h1>Verify Your {{ kind|title }}</h1>
+    <p class="auth-sub">Destination: <strong style="color:#F8FAFC;">{{ destination }}</strong></p>
+    {% if verified %}
+      <div class="flash-item flash-success" style="margin-bottom:16px;">Your {{ kind }} is already verified.</div>
+      <a href="/account" class="btn btn-primary" style="width:100%;">Return to Account</a>
+    {% else %}
+      <form method="post" action="/verify-{{ kind }}" class="ws-form" style="margin-bottom:14px;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <input type="hidden" name="action" value="send" />
+        <button type="submit" class="btn btn-ghost" style="width:100%;">Send Verification Code</button>
+      </form>
+      <form method="post" action="/verify-{{ kind }}" class="ws-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <input type="hidden" name="action" value="verify" />
+        <input type="hidden" name="challenge_uid" value="{{ challenge_uid }}" />
+        <div class="ws-field">
+          <label for="code">6-Digit Code</label>
+          <input id="code" name="code" type="text" required maxlength="6" placeholder="000000" />
+        </div>
+        <button type="submit" class="btn btn-red" style="width:100%;">Verify Code</button>
+      </form>
+      <p class="ws-small" style="margin-top:12px;">In sandbox delivery mode, request notifications appear in your <a href="/notifications" class="prose-link">Notification Center</a>.</p>
+    {% endif %}
+    <div class="auth-links"><a href="/account">&larr; Back to Account</a></div>
+  </div>
+</section>
+{% endblock %}

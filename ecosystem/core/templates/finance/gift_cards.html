@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Gift Cards | HPVuln{% endblock %}
+{% block content %}
+<section class="ws-head-compact">
+  <div class="container">
+    <span class="section-tag mono">Credits &amp; Vouchers</span>
+    <h1>Digital Gift Cards</h1>
+    <p>Redeem a gift card into your Wallet balance or purchase a shareable voucher using wallet credits.</p>
+  </div>
+</section>
+<section class="ws-section">
+  <div class="container ws-grid-2">
+    <div class="ws-card ws-card-elev">
+      <h2>Redeem Gift Card</h2>
+      <p class="ws-muted" style="margin-bottom:14px;">Sample codes ready to test: <span class="mono">HPV-GIFT-5000</span> ($50) or <span class="mono">HPV-GIFT-10000</span> ($100).</p>
+      <form method="post" action="/gift-cards" class="ws-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <input type="hidden" name="action" value="redeem" />
+        <div class="ws-field"><label for="code">Gift Card Code</label><input id="code" name="code" required placeholder="HPV-GIFT-5000" /></div>
+        <button type="submit" class="btn btn-red" style="align-self:flex-start;">Redeem to Wallet</button>
+      </form>
+    </div>
+
+    <div class="ws-card">
+      <h2>Purchase Gift Card</h2>
+      <p class="ws-muted" style="margin-bottom:14px;">Deducted from your current Wallet balance ({{ current_user.wallet_cents | money }}).</p>
+      <form method="post" action="/gift-cards" class="ws-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <input type="hidden" name="action" value="buy" />
+        <div class="ws-field">
+          <label for="value_cents">Denomination</label>
+          <select id="value_cents" name="value_cents">
+            <option value="2500">$25.00</option>
+            <option value="5000" selected>$50.00</option>
+            <option value="10000">$100.00</option>
+            <option value="25000">$250.00</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary" style="align-self:flex-start;">Generate Voucher</button>
+      </form>
+    </div>
+
+    <div class="ws-card" style="grid-column:1 / -1;">
+      <h2>Previously Redeemed</h2>
+      {% if redeemed %}
+      <div class="ws-table-wrap">
+        <table class="ws-table">
+          <thead><tr><th>Code</th><th>Value</th><th>Redeemed At</th></tr></thead>
+          <tbody>{% for r in redeemed %}<tr><td class="mono">{{ r.code }}</td><td>{{ r.value_cents | money }}</td><td class="ws-small">{{ r.redeemed_at }}</td></tr>{% endfor %}</tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="ws-muted">No gift cards redeemed yet.</p>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

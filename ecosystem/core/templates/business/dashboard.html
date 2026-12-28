@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Workspace Dashboard | HPVuln{% endblock %}
+{% block content %}
+<section class="ws-head-compact">
+  <div class="container">
+    <div class="ws-head-row">
+      <div>
+        <span class="section-tag mono">Unified Workspace</span>
+        <h1>Welcome, {{ current_user.full_name }}</h1>
+        <p>Role: <strong style="color:#F8FAFC;">{{ role_label }}</strong> &middot; Account ID: <span class="mono">{{ current_user.user_uid[:18] }}…</span></p>
+      </div>
+      <div class="btn-row">
+        <a href="/marketplace" class="btn btn-red btn-sm">Shop Hardware</a>
+        <a href="/assistant" class="btn btn-primary btn-sm">AI Assistant</a>
+      </div>
+    </div>
+    <div class="ws-subnav">
+      <a href="/orders" class="ws-pill">Orders ({{ order_cnt }})</a>
+      <a href="/wallet" class="ws-pill">Wallet</a>
+      <a href="/subscriptions" class="ws-pill">Subscriptions</a>
+      <a href="/seller" class="ws-pill">Seller Studio</a>
+      <a href="/organization" class="ws-pill">Organization</a>
+      <a href="/crm" class="ws-pill">CRM</a>
+      <a href="/erp" class="ws-pill">ERP</a>
+      <a href="/documents" class="ws-pill">Documents ({{ doc_cnt }})</a>
+      <a href="/developers" class="ws-pill">API Hub</a>
+    </div>
+  </div>
+</section>
+
+<section class="ws-section">
+  <div class="container">
+    <div class="ws-grid-4" style="margin-bottom:28px;">
+      <div class="kpi-card">
+        <div class="kpi-label">Wallet Balance</div>
+        <div class="kpi-val" style="color:#6EE7B7;">{{ current_user.wallet_cents | money }}</div>
+        <div class="kpi-sub">{{ current_user.loyalty_points }} loyalty pts</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Active Plan</div>
+        <div class="kpi-val" style="font-size:1.5rem;">{{ active_sub.plan_name if active_sub else 'Free Starter' }}</div>
+        <div class="kpi-sub">{{ active_sub.status|title if active_sub else 'Upgrade anytime' }}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Orders Placed</div>
+        <div class="kpi-val">{{ order_cnt }}</div>
+        <div class="kpi-sub">{{ wish_cnt }} saved in wishlist</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Workspace Activity</div>
+        <div class="kpi-val">{{ doc_cnt + tkt_cnt }}</div>
+        <div class="kpi-sub">{{ doc_cnt }} docs &middot; {{ tkt_cnt }} open tickets</div>
+      </div>
+    </div>
+
+    <div class="ws-card" style="margin-bottom:28px;">
+      <h2>Explore Connected Workflows</h2>
+      <div class="ws-grid-3" style="margin-top:14px;">
+        {% for w in workflows %}
+        <a href="{{ w.href }}" class="journey-card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong style="color:#F8FAFC;">{{ w.title }}</strong>
+            <span class="status-chip {{ 'chip-ok' if w.done else 'chip-warn' }}">{{ 'Active' if w.done else 'Explore' }}</span>
+          </div>
+          <p class="journey-flow">{{ w.steps }}</p>
+          <span class="ws-small" style="color:#FB7185;">{{ w.cta }} &rarr;</span>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="ws-grid-2">
+      <div class="ws-card">
+        <h2>Recent Orders</h2>
+        {% if recent_orders %}
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          {% for o in recent_orders %}
+          <a href="/orders/{{ o.order_uid }}" style="display:flex; justify-content:space-between; align-items:center; padding:12px; border-radius:10px; background:#07090E; border:1px solid rgba(255,255,255,0.08);">
+            <div><strong class="mono" style="color:#F8FAFC;">{{ o.order_uid }}</strong><div class="ws-small">{{ o.created_at }}</div></div>
+            <div style="text-align:right;"><div style="color:#F8FAFC; font-weight:600;">{{ o.total_cents | money }}</div><span class="status-chip chip-purple">{{ o.status }}</span></div>
+          </a>
+          {% endfor %}
+        </div>
+        {% else %}<p class="ws-muted">No orders yet. Visit the <a href="/marketplace" class="prose-link">Marketplace</a> to place your first order.</p>{% endif %}
+      </div>
+
+      <div class="ws-card">
+        <h2>Recent Notifications</h2>
+        {% if recent_notifs %}
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          {% for n in recent_notifs %}
+          <a href="{{ n.link_url or '/notifications' }}" style="display:block; padding:12px; border-radius:10px; background:#07090E; border:1px solid rgba(255,255,255,0.08);">
+            <div style="display:flex; justify-content:space-between;"><strong style="color:#F8FAFC;">{{ n.title }}</strong>{% if not n.is_read %}<span class="status-chip chip-bad">New</span>{% endif %}</div>
+            <div class="ws-muted" style="margin-top:4px;">{{ n.message }}</div>
+          </a>
+          {% endfor %}
+        </div>
+        {% else %}<p class="ws-muted">You are all caught up.</p>{% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

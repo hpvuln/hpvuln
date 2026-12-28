@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" width="640" height="480">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FF3358"/>
+      <stop offset="100%" stop-color="#8B5CF6"/>
+    </linearGradient>
+    <radialGradient id="a1" cx="22%" cy="22%" r="60%">
+      <stop offset="0%" stop-color="#FF3358" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#FF3358" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="a2" cx="80%" cy="80%" r="60%">
+      <stop offset="0%" stop-color="#8B5CF6" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#8B5CF6" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="rgba(255,255,255,0.04)" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="640" height="480" fill="#07090E"/>
+  <rect width="640" height="480" fill="url(#grid)"/>
+  <rect width="640" height="480" fill="url(#a1)"/>
+  <rect width="640" height="480" fill="url(#a2)"/>
+  <rect x="200" y="132" width="240" height="148" rx="18" fill="#121826" stroke="url(#g)" stroke-width="2.5"/>
+        <rect x="218" y="150" width="204" height="82" rx="10" fill="#090D16" stroke="rgba(255,255,255,0.1)"/>
+        <line x1="238" y1="176" x2="360" y2="176" stroke="#FF5C77" stroke-width="3" stroke-linecap="round"/>
+        <line x1="238" y1="194" x2="318" y2="194" stroke="#94A3B8" stroke-width="2" stroke-linecap="round"/>
+        <line x1="238" y1="210" x2="292" y2="210" stroke="#64748B" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="390" cy="192" r="14" fill="rgba(255,51,88,0.18)" stroke="#FF3358" stroke-width="2"/>
+        <circle cx="390" cy="192" r="4" fill="#FF758F"/>
+        <rect x="292" y="250" width="56" height="12" rx="4" fill="#1E293B" stroke="rgba(255,255,255,0.16)"/>
+        <rect x="304" y="280" width="32" height="14" rx="3" fill="#0F172A" stroke="#8B5CF6" stroke-width="1.5"/>
+  <rect x="24" y="424" width="132" height="30" rx="8" fill="rgba(3,4,6,0.75)" stroke="rgba(255,255,255,0.12)"/>
+  <text x="90" y="443" text-anchor="middle" fill="#CBD5E1" font-family="monospace" font-size="11" letter-spacing="1.2">HP-SSD-4TB</text>
+  <rect x="470" y="424" width="146" height="30" rx="8" fill="rgba(3,4,6,0.75)" stroke="rgba(255,255,255,0.12)"/>
+  <text x="543" y="443" text-anchor="middle" fill="#E2E8F0" font-family="monospace" font-size="10.5" letter-spacing="1">AES-256-XTS</text>
+</svg>

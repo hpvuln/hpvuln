@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Shopping Cart | HPVuln{% endblock %}
+{% block content %}
+<section class="ws-head-compact">
+  <div class="container">
+    <span class="section-tag mono">Order Builder</span>
+    <h1>Shopping Cart</h1>
+    <p>Apply a promo code (try <span class="mono">WELCOME10</span>, <span class="mono">BUNDLE15</span>, or <span class="mono">CLOUD20</span>) or stack your plan benefits automatically.</p>
+  </div>
+</section>
+<section class="ws-section">
+  <div class="container">
+    {% if summary['items'] %}
+    <div class="ws-split">
+      <div class="ws-card">
+        <div class="ws-table-wrap">
+          <table class="ws-table">
+            <thead><tr><th>Product</th><th>Price</th><th>Qty</th><th>Subtotal</th><th></th></tr></thead>
+            <tbody>
+              {% for item in summary['items'] %}
+              <tr>
+                <td>
+                  <a href="/product/{{ item.slug }}" style="color:#F8FAFC; font-weight:600;">{{ item.name }}</a>
+                  <div class="ws-small">{{ item.variant }}</div>
+                </td>
+                <td>{{ item.price_cents | money }}</td>
+                <td>
+                  <form method="post" action="/cart/update" style="display:flex; gap:6px; align-items:center;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+                    <input type="hidden" name="cart_id" value="{{ item.cart_id }}" />
+                    <input name="qty" type="number" min="1" max="{{ item.stock }}" value="{{ item.qty }}" class="ws-input" style="width:68px; padding:6px 8px;" />
+                    <button type="submit" class="copy-btn">Set</button>
+                  </form>
+                </td>
+                <td>{{ (item.price_cents * item.qty) | money }}</td>
+                <td>
+                  <form method="post" action="/cart/remove">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+                    <input type="hidden" name="cart_id" value="{{ item.cart_id }}" />
+                    <button type="submit" class="copy-btn">Remove</button>
+                  </form>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <form method="post" action="/cart/coupon" class="btn-row" style="margin-top:18px;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+          <input name="coupon_code" type="text" class="ws-input" style="max-width:240px;" value="{{ summary.coupon_code or '' }}" placeholder="Promo code (e.g. WELCOME10)" />
+          <button type="submit" class="btn btn-ghost btn-sm">Apply Coupon</button>
+        </form>
+      </div>
+
+      <aside class="ws-card ws-card-elev">
+        <h2>Order Summary</h2>
+        <div style="display:flex; flex-direction:column; gap:10px; margin:14px 0 20px;">
+          <div style="display:flex; justify-content:space-between;"><span class="ws-muted">Subtotal</span><span>{{ summary.subtotal | money }}</span></div>
+          {% if summary.discount > 0 %}
+          <div style="display:flex; justify-content:space-between; color:#6EE7B7;"><span>Discount ({{ summary.discount_pct }}%)</span><span>-{{ summary.discount | money }}</span></div>
+          {% endif %}
+          <div style="display:flex; justify-content:space-between;"><span class="ws-muted">Shipping</span><span>{{ 'Free' if summary.shipping == 0 else (summary.shipping | money) }}</span></div>
+          <div style="display:flex; justify-content:space-between;"><span class="ws-muted">Tax (18% GST)</span><span>{{ summary.tax | money }}</span></div>
+          <div style="display:flex; justify-content:space-between; padding-top:12px; border-top:1px solid rgba(255,255,255,0.12); font-size:1.2rem; font-weight:700; color:#F8FAFC;">
+            <span>Total</span><span>{{ summary.total | money }}</span>
+          </div>
+        </div>
+        <a href="/checkout" class="btn btn-red" style="width:100%;">Proceed to Checkout &rarr;</a>
+        <a href="/marketplace" class="btn btn-ghost btn-sm" style="width:100%; margin-top:10px;">Continue Shopping</a>
+      </aside>
+    </div>
+    {% else %}
+    <div class="ws-card" style="text-align:center; padding:48px;">
+      <h2>Your cart is empty</h2>
+      <p style="margin:8px 0 18px;">Explore our catalog to add hardware, accessories, or workstation gear.</p>
+      <a href="/marketplace" class="btn btn-red">Browse Marketplace</a>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

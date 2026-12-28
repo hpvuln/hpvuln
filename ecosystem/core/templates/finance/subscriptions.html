@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Plans &amp; Subscriptions | HPVuln{% endblock %}
+{% block content %}
+<section class="ws-head-compact">
+  <div class="container">
+    <div class="ws-head-row">
+      <div>
+        <span class="section-tag mono">Plans &amp; Billing</span>
+        <h1>Subscriptions &amp; Trials</h1>
+        <p>Start with a free trial, save 20% with annual billing, and unlock automatic store discounts, CRM/ERP workflows, and higher API quotas.</p>
+      </div>
+      <div class="pay-tab-group" style="margin-bottom:0;">
+        <button type="button" class="pay-tab active" data-cycle-btn="monthly">Monthly</button>
+        <button type="button" class="pay-tab" data-cycle-btn="annual">Annual (Save 20%)</button>
+      </div>
+    </div>
+    {% if active_sub %}
+    <div style="margin-top:18px; display:flex; flex-wrap:wrap; gap:12px; align-items:center;">
+      <span class="status-chip chip-ok">Active: {{ active_sub.plan_name }} ({{ active_sub.billing_cycle }})</span>
+      <span class="status-chip chip-purple">Status: {{ active_sub.status }}</span>
+      <form method="post" action="/subscriptions/toggle-renew">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <button type="submit" class="copy-btn">Auto-Renew: {{ 'ON' if active_sub.auto_renew else 'OFF' }}</button>
+      </form>
+      <form method="post" action="/subscriptions/cancel" data-confirm="Cancel active subscription?">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <button type="submit" class="copy-btn">Cancel Plan</button>
+      </form>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="ws-section">
+  <div class="container">
+    <div class="ws-grid-4">
+      {% for code, p in plans.items() %}
+      <div class="ws-card {{ 'ws-card-elev' if p.recommended else '' }}" style="display:flex; flex-direction:column; {% if p.recommended %}border-color:rgba(255,51,88,0.55);{% endif %}">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+          <h2 style="margin:0;">{{ p.name }}</h2>
+          {% if p.recommended %}<span class="status-chip chip-bad">Popular</span>{% endif %}
+        </div>
+        <div style="font-family:'Space Grotesk',sans-serif; font-size:2.1rem; font-weight:700; color:#F8FAFC;">
+          <span data-price-monthly="{{ p.monthly_cents | money }}" data-price-annual="{{ p.annual_cents | money }}">{{ p.monthly_cents | money }}</span>
+          <span class="ws-small" data-cycle-label>/ month</span>
+        </div>
+        <p class="ws-muted" style="margin:8px 0 16px;">{{ p.tagline }}</p>
+        <ul style="display:flex; flex-direction:column; gap:8px; margin-bottom:20px; flex:1;">
+          {% for f in p.features %}
+          <li style="font-size:0.84rem; color:#E2E8F0; display:flex; gap:8px;"><span style="color:#6EE7B7;">✓</span><span>{{ f }}</span></li>
+          {% endfor %}
+        </ul>
+        {% if current_user %}
+        <form method="post" action="/subscriptions/select" class="ws-form" style="gap:8px;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+          <input type="hidden" name="plan_code" value="{{ code }}" />
+          <input type="hidden" name="billing_cycle" value="monthly" data-cycle-input />
+          {% if p.trial_days > 0 %}
+          <button type="submit" name="start_trial" value="1" class="btn btn-red btn-sm" style="width:100%;">Start {{ p.trial_days }}-Day Free Trial</button>
+          <button type="submit" name="start_trial" value="0" class="btn btn-ghost btn-sm" style="width:100%;">Switch Immediately</button>
+          {% else %}
+          <button type="submit" class="btn btn-primary btn-sm" style="width:100%;">Select Free Starter</button>
+          {% endif %}
+        </form>
+        {% else %}
+        <a href="/register" class="btn btn-primary btn-sm" style="width:100%;">Get Started</a>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+
+    {% if history %}
+    <div class="ws-card" style="margin-top:32px;">
+      <h2>Subscription History</h2>
+      <div class="ws-table-wrap">
+        <table class="ws-table">
+          <thead><tr><th>ID</th><th>Plan</th><th>Cycle</th><th>Amount</th><th>Status</th><th>Updated</th></tr></thead>
+          <tbody>
+            {% for s in history %}
+            <tr>
+              <td class="mono">{{ s.sub_uid }}</td>
+              <td>{{ s.plan_name }}</td>
+              <td>{{ s.billing_cycle|title }}</td>
+              <td>{{ s.price_cents | money }}</td>
+              <td><span class="status-chip {{ 'chip-ok' if s.status == 'active' else ('chip-purple' if s.status == 'trialing' else '') }}">{{ s.status }}</span></td>
+              <td class="ws-small">{{ s.updated_at }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

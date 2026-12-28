@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Checkout | HPVuln{% endblock %}
+{% block content %}
+<section class="ws-head-compact">
+  <div class="container">
+    <span class="section-tag mono">Order Confirmation</span>
+    <h1>Secure Checkout</h1>
+    <p>Confirm delivery details, carrier speed, payment method, and optional membership bundle.</p>
+  </div>
+</section>
+<section class="ws-section">
+  <div class="container">
+    <form method="post" action="/checkout" class="ws-split">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+      <input type="hidden" name="payment_method" id="paymentMethodInput" value="card" />
+
+      <div style="display:flex; flex-direction:column; gap:20px;">
+        <div class="ws-card">
+          <h2>1. Shipping Address</h2>
+          {% if addresses %}
+          <div class="ws-field" style="margin-bottom:14px;">
+            <label for="savedAddressSelect">Quick-fill saved address</label>
+            <select id="savedAddressSelect">
+              <option value="">Choose a saved address...</option>
+              {% for a in addresses %}
+              <option value="{{ a.addr_uid }}" data-recipient="{{ a.recipient }}" data-street="{{ a.street }}" data-city="{{ a.city }}" data-postal="{{ a.postal }}">{{ a.label }} — {{ a.street }}, {{ a.city }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          {% endif %}
+          <div class="ws-form">
+            <div class="ws-field"><label for="shipping_name">Recipient Name</label><input id="shipping_name" name="shipping_name" required value="{{ addresses[0].recipient if addresses else current_user.full_name }}" /></div>
+            <div class="ws-field"><label for="shipping_address">Street Address</label><input id="shipping_address" name="shipping_address" required value="{{ addresses[0].street if addresses else '' }}" placeholder="42 Innovation Ave, Tower B" /></div>
+            <div class="ws-row">
+              <div class="ws-field"><label for="shipping_city">City</label><input id="shipping_city" name="shipping_city" required value="{{ addresses[0].city if addresses else '' }}" placeholder="Hyderabad" /></div>
+              <div class="ws-field"><label for="shipping_postal">Postal Code</label><input id="shipping_postal" name="shipping_postal" required value="{{ addresses[0].postal if addresses else '' }}" placeholder="500081" /></div>
+            </div>
+            <div class="ws-field">
+              <label for="carrier_code">Delivery Carrier</label>
+              <select id="carrier_code" name="carrier_code">
+                {% for code, label, fee, eta in carriers %}
+                <option value="{{ code }}">{{ label }} ({{ 'Free' if fee == 0 else (fee | money) }} · {{ eta }})</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="ws-card">
+          <h2>2. Payment Method</h2>
+          <div class="pay-tab-group" role="tablist">
+            <button type="button" class="pay-tab active" data-pay-tab="card">Card</button>
+            <button type="button" class="pay-tab" data-pay-tab="upi">UPI</button>
+            <button type="button" class="pay-tab" data-pay-tab="wallet">Wallet ({{ current_user.wallet_cents | money }})</button>
+            <button type="button" class="pay-tab" data-pay-tab="bank">Bank Transfer</button>
+          </div>
+
+          <div class="pay-pane ws-form" data-pay-pane="card">
+            <div class="ws-field"><label for="card_number">Card Number (Luhn checked, never stored)</label><input id="card_number" name="card_number" type="text" placeholder="4111 1111 1111 1111" autocomplete="cc-number" /></div>
+          </div>
+          <div class="pay-pane ws-form" data-pay-pane="upi" hidden>
+            <div class="ws-field"><label for="upi_id">UPI ID</label><input id="upi_id" name="upi_id" type="text" placeholder="alex@upi" /></div>
+          </div>
+          <div class="pay-pane" data-pay-pane="wallet" hidden>
+            <p>Available balance: <strong style="color:#6EE7B7;">{{ current_user.wallet_cents | money }}</strong>. Need funds? <a href="/wallet" class="prose-link">Top up wallet</a>.</p>
+          </div>
+          <div class="pay-pane" data-pay-pane="bank" hidden>
+            <p>Records a NEFT/IMPS payment reference against this order immediately for sandbox reconciliation.</p>
+          </div>
+        </div>
+
+        <div class="ws-card">
+          <h2>3. Optional Plan Bundle</h2>
+          <div class="ws-field">
+            <label for="add_subscription">Attach a monthly subscription</label>
+            <select id="add_subscription" name="add_subscription">
+              <option value="">No subscription add-on</option>
+              <option value="basic">Cloud Basic (+{{ plans.basic.monthly_cents | money }}/mo)</option>
+              <option value="pro">Cloud Pro (+{{ plans.pro.monthly_cents | money }}/mo)</option>
+              <option value="enterprise">Enterprise Suite (+{{ plans.enterprise.monthly_cents | money }}/mo)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <aside class="ws-card ws-card-elev">
+        <h2>Items ({{ summary['items']|length }})</h2>
+        <div style="display:flex; flex-direction:column; gap:10px; margin:12px 0 18px;">
+          {% for item in summary['items'] %}
+          <div style="display:flex; justify-content:space-between; gap:10px; font-size:0.86rem;">
+            <span>{{ item.name }} <span class="ws-small">× {{ item.qty }} ({{ item.variant }})</span></span>
+            <span>{{ (item.price_cents * item.qty) | money }}</span>
+          </div>
+          {% endfor %}
+        </div>
+        <div style="display:flex; flex-direction:column; gap:8px; padding-top:12px; border-top:1px solid rgba(255,255,255,0.1);">
+          <div style="display:flex; justify-content:space-between;"><span class="ws-muted">Subtotal</span><span>{{ summary.subtotal | money }}</span></div>
+          {% if summary.discount > 0 %}<div style="display:flex; justify-content:space-between; color:#6EE7B7;"><span>Discount</span><span>-{{ summary.discount | money }}</span></div>{% endif %}
+          <div style="display:flex; justify-content:space-between;"><span class="ws-muted">Shipping</span><span>{{ 'Free' if summary.shipping == 0 else (summary.shipping | money) }}</span></div>
+          <div style="display:flex; justify-content:space-between;"><span class="ws-muted">Tax (18%)</span><span>{{ summary.tax | money }}</span></div>
+          <div style="display:flex; justify-content:space-between; font-size:1.25rem; font-weight:700; color:#F8FAFC; padding-top:10px; border-top:1px solid rgba(255,255,255,0.1);">
+            <span>Total Due</span><span>{{ summary.total | money }}</span>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-red" style="width:100%; margin-top:20px;">Place Order</button>
+        <p class="ws-small" style="margin-top:10px;">Totals are recalculated server-side from catalog prices and active discounts.</p>
+      </aside>
+    </form>
+  </div>
+</section>
+{% endblock %}

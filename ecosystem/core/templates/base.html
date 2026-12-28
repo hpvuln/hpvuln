@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en" data-hp-site="vuln">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>{% block title %}HPVuln — Unified Enterprise Commerce, Cloud &amp; Operations Platform{% endblock %}</title>
+  <meta name="description" content="{% block description %}A unified enterprise platform combining hardware marketplace, digital wallet, subscriptions, CRM, ERP, document management, support, AI assistant, and developer APIs.{% endblock %}" />
+  <meta name="keywords" content="HPVuln, Enterprise Cloud, Digital Commerce, Subscriptions, Wallet, CRM, ERP, Developer API, GraphQL" />
+  <meta name="author" content="HPVuln Technologies" />
+  <meta name="robots" content="{% block robots %}index,follow,max-image-preview:large,max-snippet:-1{% endblock %}" />
+  <meta name="theme-color" content="#030406" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="format-detection" content="telephone=no" />
+  <meta name="application-name" content="HPVuln" />
+  <link rel="canonical" href="{{ canonical_url }}" />
+
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/webp" href="/static/logo_new.webp?v={{ asset_v }}" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+
+  <meta property="og:site_name" content="HPVuln" />
+  <meta property="og:locale" content="en_IN" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="{% block og_title %}HPVuln — Unified Enterprise Commerce &amp; Cloud Platform{% endblock %}" />
+  <meta property="og:description" content="{% block og_description %}Hardware marketplace, wallet, subscriptions, seller portal, CRM, ERP, documents, support, and REST/GraphQL APIs in one connected platform.{% endblock %}" />
+  <meta property="og:url" content="{{ canonical_url }}" />
+  <meta property="og:image" content="{{ og_image_url }}" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="{{ og_image_url }}" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preload" href="/static/logo_new.webp?v={{ asset_v }}" as="image" type="image/webp" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Structural styles FIRST, unified theme LAST -->
+  <link rel="stylesheet" href="/static/hpvuln-base.css?v={{ asset_v }}" />
+  <link rel="stylesheet" href="/static/platform.css?v={{ asset_v }}" />
+  <link rel="stylesheet" href="/static/hp-theme.css?v={{ asset_v }}" />
+
+  {% block head_extra %}{% endblock %}
+</head>
+<body>
+  <nav class="navbar" id="navbar" aria-label="Primary Navigation">
+    <div class="nav-inner container">
+      <a href="/" class="logo" aria-label="HPVuln Home">
+        <div class="logo-img-wrap">
+          <picture>
+            <source srcset="/static/logo_new.webp?v={{ asset_v }}" type="image/webp" />
+            <img src="/static/logo_new.png?v={{ asset_v }}" alt="HPVuln" class="logo-img" width="32" height="32" decoding="async" fetchpriority="high" />
+          </picture>
+        </div>
+        <span class="logo-text">HP<span class="accent">Vuln</span></span>
+      </a>
+
+      <ul class="nav-links" id="navLinks">
+        <li><a href="/" class="{{ 'active' if request.path == '/' else '' }}">Home</a></li>
+
+        <li class="nav-dd">
+          <button type="button" class="nav-dd-btn {{ 'active' if request.path.startswith(('/marketplace','/product','/wishlist','/cart','/orders','/subscriptions','/wallet','/gift-cards','/loyalty')) else '' }}" data-dd-trigger aria-expanded="false">
+            Commerce
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="nav-dd-menu">
+            <a href="/marketplace">Marketplace <span class="nav-dd-meta">Catalog</span></a>
+            <a href="/subscriptions">Subscriptions <span class="nav-dd-meta">Plans</span></a>
+            <a href="/orders">Orders &amp; Tracking <span class="nav-dd-meta">Orders</span></a>
+            <a href="/wallet">Wallet &amp; Credits <span class="nav-dd-meta">Finance</span></a>
+            <a href="/gift-cards">Gift Cards <span class="nav-dd-meta">Cards</span></a>
+            <a href="/loyalty">Loyalty Rewards <span class="nav-dd-meta">Points</span></a>
+          </div>
+        </li>
+
+        <li class="nav-dd">
+          <button type="button" class="nav-dd-btn {{ 'active' if request.path.startswith(('/dashboard','/seller','/organization','/crm','/erp','/documents','/logistics','/assistant')) else '' }}" data-dd-trigger aria-expanded="false">
+            Workspace
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="nav-dd-menu">
+            <a href="/dashboard">Overview Dashboard <span class="nav-dd-meta">Hub</span></a>
+            <a href="/seller">Seller Studio <span class="nav-dd-meta">Store</span></a>
+            <a href="/organization">Organization &amp; Team <span class="nav-dd-meta">Roles</span></a>
+            <a href="/crm">CRM Pipeline <span class="nav-dd-meta">Leads</span></a>
+            <a href="/erp">ERP &amp; Purchasing <span class="nav-dd-meta">Supply</span></a>
+            <a href="/documents">Document Vault <span class="nav-dd-meta">Files</span></a>
+            <a href="/logistics">Logistics &amp; Delivery <span class="nav-dd-meta">Ship</span></a>
+            <a href="/assistant">AI Assistant <span class="nav-dd-meta">Chat</span></a>
+          </div>
+        </li>
+
+        <li><a href="/developers" class="{{ 'active' if request.path.startswith('/developer') else '' }}">Developers</a></li>
+        <li><a href="/support" class="{{ 'active' if request.path.startswith('/support') else '' }}">Support</a></li>
+        {% if current_user and (can('admin.access') or can('finance.manage') or can('support.agent') or can('reviews.moderate') or can('org.manage')) %}
+        <li><a href="/admin" class="{{ 'active' if request.path.startswith('/admin') else '' }}">Admin</a></li>
+        {% endif %}
+
+        {% if current_user %}
+        <li class="nav-mobile-only"><a href="/cart">Cart ({{ cart_count }})</a></li>
+        <li class="nav-mobile-only"><a href="/notifications">Notifications ({{ unread_notifs }})</a></li>
+        <li class="nav-mobile-only"><a href="/account">Account</a></li>
+        {% else %}
+        <li class="nav-mobile-only"><a href="/login">Sign In</a></li>
+        <li class="nav-mobile-only"><a href="/register">Create Account</a></li>
+        {% endif %}
+      </ul>
+
+      <div class="nav-actions">
+        {% if current_user %}
+          <a href="/notifications" class="nav-icon-btn" aria-label="Notifications">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            {% if unread_notifs > 0 %}<span class="nav-badge">{{ unread_notifs }}</span>{% endif %}
+          </a>
+          <a href="/cart" class="nav-icon-btn" aria-label="Shopping Cart">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+            {% if cart_count > 0 %}<span class="nav-badge">{{ cart_count }}</span>{% endif %}
+          </a>
+          <a href="/account" class="btn btn-ghost btn-sm">Account</a>
+        {% else %}
+          <a href="/login" class="btn btn-ghost btn-sm">Sign In</a>
+          <a href="/register" class="btn btn-red btn-sm nav-cta">Get Started</a>
+        {% endif %}
+      </div>
+
+      <button type="button" class="hamburger" id="hamburger" aria-label="Toggle menu" aria-expanded="false" aria-controls="navLinks">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div class="flash-stack" role="status" aria-live="polite">
+    {% for category, msg in messages %}
+    <div class="flash-item flash-{{ category if category in ('success','error','info') else 'info' }}">
+      <span>{{ msg }}</span>
+      <button type="button" class="flash-close" data-flash-close aria-label="Dismiss">&times;</button>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% endwith %}
+
+  <main id="main-content">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="/" class="logo" aria-label="HPVuln Home">
+            <div class="logo-img-wrap">
+              <picture>
+                <source srcset="/static/logo_new.webp?v={{ asset_v }}" type="image/webp" />
+                <img src="/static/logo_new.png?v={{ asset_v }}" alt="HPVuln" class="logo-img" width="30" height="30" decoding="async" />
+              </picture>
+            </div>
+            <span class="logo-text">HP<span class="accent">Vuln</span></span>
+          </a>
+          <p>A unified enterprise technology platform combining digital commerce, wallet finance, subscriptions, CRM, ERP, document management, support, and cloud APIs.</p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Commerce</h4>
+          <ul>
+            <li><a href="/marketplace">Marketplace</a></li>
+            <li><a href="/subscriptions">Plans &amp; Pricing</a></li>
+            <li><a href="/wallet">Wallet &amp; Credits</a></li>
+            <li><a href="/gift-cards">Gift Cards</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Workspace</h4>
+          <ul>
+            <li><a href="/dashboard">Overview Hub</a></li>
+            <li><a href="/seller">Seller Studio</a></li>
+            <li><a href="/crm">CRM Pipeline</a></li>
+            <li><a href="/erp">ERP &amp; Vendors</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Operations</h4>
+          <ul>
+            <li><a href="/documents">Document Vault</a></li>
+            <li><a href="/logistics">Logistics Tracking</a></li>
+            <li><a href="/assistant">AI Assistant</a></li>
+            <li><a href="/support">Support Center</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Developers</h4>
+          <ul>
+            <li><a href="/developers">API Console</a></li>
+            <li><a href="/api/v1/openapi.json">OpenAPI 3.1 Spec</a></li>
+            <li><a href="/sitemap.xml">Sitemap</a></li>
+            <li><a href="mailto:support@hpvuln.in">support@hpvuln.in</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span class="mono">&copy; 2026 HPVuln Technologies. All rights reserved.</span>
+        <span class="mono">
+          <a href="/marketplace">Store</a> &middot;
+          <a href="/subscriptions">Pricing</a> &middot;
+          <a href="/developers">Developers</a> &middot;
+          <a href="/support">Support</a>
+        </span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/static/portal.js?v={{ asset_v }}" defer></script>
+  <script src="/static/platform.js?v={{ asset_v }}" defer></script>
+  <script src="/static/luxury-fx.js?v={{ asset_v }}" defer></script>
+</body>
+</html>

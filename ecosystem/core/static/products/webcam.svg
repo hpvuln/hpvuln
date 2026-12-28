@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" width="640" height="480">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#00B8FF"/>
+      <stop offset="100%" stop-color="#FF3358"/>
+    </linearGradient>
+    <radialGradient id="a1" cx="22%" cy="22%" r="60%">
+      <stop offset="0%" stop-color="#00B8FF" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#00B8FF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="a2" cx="80%" cy="80%" r="60%">
+      <stop offset="0%" stop-color="#FF3358" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#FF3358" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="rgba(255,255,255,0.04)" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="640" height="480" fill="#07090E"/>
+  <rect width="640" height="480" fill="url(#grid)"/>
+  <rect width="640" height="480" fill="url(#a1)"/>
+  <rect width="640" height="480" fill="url(#a2)"/>
+  <rect x="178" y="138" width="284" height="114" rx="26" fill="#121826" stroke="url(#g)" stroke-width="2.5"/>
+        <circle cx="320" cy="195" r="38" fill="#06090F" stroke="url(#g)" stroke-width="3"/>
+        <circle cx="320" cy="195" r="21" fill="#0E1729" stroke="#38BDF8" stroke-width="2"/>
+        <circle cx="312" cy="187" r="6" fill="rgba(255,255,255,0.45)"/>
+        <circle cx="232" cy="195" r="6" fill="#34D399"/>
+        <rect x="278" y="252" width="84" height="36" rx="8" fill="#0E1420" stroke="rgba(255,255,255,0.14)"/>
+        <rect x="242" y="284" width="156" height="14" rx="7" fill="#1E293B"/>
+  <rect x="24" y="424" width="132" height="30" rx="8" fill="rgba(3,4,6,0.75)" stroke="rgba(255,255,255,0.12)"/>
+  <text x="90" y="443" text-anchor="middle" fill="#CBD5E1" font-family="monospace" font-size="11" letter-spacing="1.2">HP-CAM-4K</text>
+  <rect x="470" y="424" width="146" height="30" rx="8" fill="rgba(3,4,6,0.75)" stroke="rgba(255,255,255,0.12)"/>
+  <text x="543" y="443" text-anchor="middle" fill="#E2E8F0" font-family="monospace" font-size="10.5" letter-spacing="1">HDR · SHUTTER</text>
+</svg>

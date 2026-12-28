@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }} | HPVuln Store{% endblock %}
+{% block description %}{{ product.description }}{% endblock %}
+{% block content %}
+<section class="ws-head-compact">
+  <div class="container">
+    <a href="/marketplace" class="ws-muted">&larr; Back to Marketplace</a>
+    <h1 style="margin-top:10px;">{{ product.name }}</h1>
+    <p>{{ product.category }} &middot; SKU: <span class="mono">{{ product.sku }}</span>{% if product.store_name %} &middot; Sold by {{ product.store_name }}{% endif %}</p>
+  </div>
+</section>
+
+<section class="ws-section">
+  <div class="container">
+    <div class="ws-split" style="margin-bottom:40px;">
+      <div class="ws-card" style="padding:18px;">
+        <img src="/static/{{ product.image }}?v={{ asset_v }}" alt="{{ product.name }}" style="width:100%; border-radius:12px; background:#07090E;" />
+      </div>
+      <div class="ws-card ws-card-elev">
+        {% if product.badge %}<span class="status-chip chip-bad" style="margin-bottom:10px;">{{ product.badge }}</span>{% endif %}
+        <div style="font-family:'Space Grotesk',sans-serif; font-size:2.3rem; font-weight:700; color:#F8FAFC;">{{ product.price_cents | money }}</div>
+        <div class="ws-muted" style="margin:6px 0 14px;">
+          {% if reviews %}<span style="color:#FBBF24;">★ {{ avg_rating }}</span> ({{ reviews|length }} review{{ 's' if reviews|length != 1 else '' }}) &middot; {% endif %}
+          {{ 'In Stock: ' ~ product.stock ~ ' units' if product.stock > 0 else 'Currently Out of Stock' }}
+        </div>
+        <p style="margin-bottom:20px;">{{ product.description }}</p>
+
+        {% if current_user %}
+        <form method="post" action="/cart/add" class="ws-form" style="margin-bottom:12px;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+          <input type="hidden" name="product_id" value="{{ product.id }}" />
+          <div class="ws-row">
+            <div class="ws-field">
+              <label for="variant">Configuration</label>
+              <select id="variant" name="variant">
+                {% for v in variants %}<option value="{{ v }}">{{ v }}</option>{% endfor %}
+              </select>
+            </div>
+            <div class="ws-field">
+              <label for="qty">Quantity</label>
+              <input id="qty" name="qty" type="number" min="1" max="{{ product.stock if product.stock > 0 else 1 }}" value="1" />
+            </div>
+          </div>
+          <button type="submit" class="btn btn-red" {{ 'disabled' if product.stock < 1 else '' }}>Add to Cart</button>
+        </form>
+        <form method="post" action="/wishlist/toggle/{{ product.id }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+          <button type="submit" class="btn btn-ghost btn-sm" style="width:100%;">{{ '♥ Saved in Wishlist' if in_wishlist else '♡ Save to Wishlist' }}</button>
+        </form>
+        {% else %}
+        <a href="/login?next=/product/{{ product.slug }}" class="btn btn-red" style="width:100%;">Sign In to Purchase</a>
+        {% endif %}
+
+        {% if specs %}
+        <div style="margin-top:24px; padding-top:18px; border-top:1px solid rgba(255,255,255,0.09);">
+          <h3>Specifications</h3>
+          <div style="display:flex; flex-direction:column; gap:8px; margin-top:10px;">
+            {% for k, v in specs.items() %}
+            <div style="display:flex; justify-content:space-between; font-size:0.86rem; padding-bottom:6px; border-bottom:1px solid rgba(255,255,255,0.05);">
+              <span class="ws-muted">{{ k }}</span>
+              <span style="color:#F8FAFC; font-weight:500;">{{ v }}</span>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="ws-grid-2">
+      <div class="ws-card">
+        <h2>Customer Reviews ({{ reviews|length }})</h2>
+        {% if reviews %}
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            {% for r in reviews %}
+            <div style="padding:14px; border-radius:12px; background:#07090E; border:1px solid rgba(255,255,255,0.07);">
+              <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                <strong style="color:#F8FAFC;">{{ r.full_name }}</strong>
+                <span class="star-row">{{ '★' * r.rating }}<span class="stars-muted">{{ '★' * (5 - r.rating) }}</span></span>
+              </div>
+              <p>{{ r.comment }}</p>
+              <div class="ws-small" style="margin-top:6px;">{{ r.created_at }}</div>
+            </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="ws-muted">No reviews yet. Be the first to share feedback.</p>
+        {% endif %}
+      </div>
+
+      <div class="ws-card">
+        <h2>Write a Review</h2>
+        {% if current_user %}
+        <form method="post" action="/product/{{ product.slug }}/review" class="ws-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+          <div class="ws-field">
+            <label for="rating">Rating</label>
+            <select id="rating" name="rating">
+              <option value="5">5 — Excellent</option>
+              <option value="4">4 — Good</option>
+              <option value="3">3 — Satisfactory</option>
+              <option value="2">2 — Fair</option>
+              <option value="1">1 — Needs Work</option>
+            </select>
+          </div>
+          <div class="ws-field">
+            <label for="comment">Your Review</label>
+            <textarea id="comment" name="comment" rows="4" required minlength="5" maxlength="600" placeholder="Share real-world build, performance, or setup feedback..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm" style="align-self:flex-start;">Publish Review</button>
+        </form>
+        {% else %}
+        <p class="ws-muted" style="margin-bottom:12px;">Sign in to post a verified product review.</p>
+        <a href="/login?next=/product/{{ product.slug }}" class="btn btn-ghost btn-sm">Sign In</a>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if related %}
+    <div style="margin-top:44px;">
+      <h2 style="color:#F8FAFC; margin-bottom:18px;">Related Products</h2>
+      <div class="ws-grid-4">
+        {% for rp in related %}
+        <a href="/product/{{ rp.slug }}" class="prod-card">
+          <div class="prod-media"><img src="/static/{{ rp.image }}?v={{ asset_v }}" alt="{{ rp.name }}" loading="lazy" /></div>
+          <div class="prod-body"><span class="prod-title">{{ rp.name }}</span><span class="prod-price" style="font-size:1.05rem;">{{ rp.price_cents | money }}</span></div>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

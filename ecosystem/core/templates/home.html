@@ -1,0 +1,250 @@
+{% extends "base.html" %}
+{% block title %}HPVuln — Unified Enterprise Commerce, Workspace &amp; Cloud Platform{% endblock %}
+{% block head_extra %}
+<script type="application/ld+json">{{ json_ld | safe }}</script>
+{% endblock %}
+{% block content %}
+<section class="vuln-hero" id="home">
+  <div class="hero-cmd-grid" aria-hidden="true"></div>
+  <div class="container hero-cmd-inner">
+    <div class="hero-cmd-head">
+      <div class="dual-pill reveal">
+        <span class="dual-pill-item vuln-pill-crimson"><span class="dot-red"></span>Enterprise Cloud</span>
+        <span class="dual-pill-sep">&times;</span>
+        <span class="dual-pill-item vuln-pill-purple"><span class="dot-purple"></span>Unified Platform</span>
+      </div>
+
+      <h1 class="hero-cmd-title reveal">
+        <span class="break-line hp-grad-red">One Platform.</span><br />
+        <span class="break-line hp-grad-purple">Every Business Flow.</span>
+      </h1>
+
+      <p class="hero-cmd-sub reveal">
+        <strong>HPVuln</strong> connects <strong>enterprise commerce</strong>, <strong>wallet &amp; billing</strong>,
+        <strong>CRM &amp; ERP</strong>, <strong>document workflows</strong>, <strong>AI assistance</strong>, and
+        <strong>REST / GraphQL APIs</strong> inside one cohesive platform engineered for modern teams.
+      </p>
+
+      <div class="hero-pillars reveal" aria-label="Platform capabilities">
+        <div class="hero-pillar hero-pillar-red">
+          <strong>Marketplace &amp; Orders</strong>
+          <span>Catalog variations, reviews, coupons, payments, tracking &amp; invoices</span>
+        </div>
+        <div class="hero-pillar hero-pillar-purple">
+          <strong>Business Operations</strong>
+          <span>Seller studio, organizations, CRM pipeline, ERP procurement &amp; vaults</span>
+        </div>
+        <div class="hero-pillar hero-pillar-blue">
+          <strong>APIs &amp; AI Assistant</strong>
+          <span>Scoped API keys, OpenAPI 3.1, GraphQL gateway &amp; workspace RAG</span>
+        </div>
+      </div>
+
+      <div class="hero-cmd-ctas reveal">
+        <a href="/marketplace" class="btn btn-red btn-lg">
+          Explore Marketplace
+          <svg class="hp-svg hp-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </a>
+        <a href="/register" class="btn btn-ghost btn-lg">Create Free Account</a>
+        <a href="/developers" class="btn btn-primary btn-lg">Developer Portal</a>
+      </div>
+    </div>
+
+    <!-- Unified Service Command Deck -->
+    <div class="cmd-deck reveal" id="platform-deck">
+      <div class="cmd-topbar">
+        <div class="cmd-top-left">
+          <div class="cmd-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+          <span class="cmd-title">hpvuln.in &mdash; Unified Enterprise Hub</span>
+        </div>
+        <div class="cmd-top-right">
+          <span class="cmd-status">All Modules Connected</span>
+          <span class="cmd-meta">Single Shared Backend</span>
+        </div>
+      </div>
+
+      <div class="cmd-body">
+        <aside class="cmd-pane cmd-pane-red" aria-label="Commerce applications">
+          <div class="cmd-pane-head">
+            <span class="cmd-pane-label">Commerce</span>
+            <span class="cmd-tag cmd-tag-red">Live</span>
+          </div>
+          <div class="cmd-list">
+            <a class="cmd-row" href="/marketplace"><span>Hardware Store</span><span>{{ product_count }}</span></a>
+            <a class="cmd-row" href="/subscriptions"><span>Subscriptions</span><span>4 Plans</span></a>
+            <a class="cmd-row" href="/wallet"><span>Wallet &amp; Credits</span><span>Open</span></a>
+            <a class="cmd-row" href="/gift-cards"><span>Gift Cards</span><span>Open</span></a>
+            <a class="cmd-row" href="/loyalty"><span>Loyalty Rewards</span><span>Open</span></a>
+          </div>
+          <div class="cmd-metric">
+            <strong>10</strong>
+            <span>Account Role Tiers</span>
+          </div>
+        </aside>
+
+        <div class="cmd-matrix">
+          <div class="cmd-matrix-head">
+            <span class="mono" style="color:#F8FAFC;">01 &middot; Connected Workflows</span>
+            <span class="mono" style="color:#B8C5D8;">One Unified App</span>
+          </div>
+          <div class="cmd-matrix-grid">
+            <a class="cmd-target-tile" href="/marketplace">
+              <div class="cmd-target-top"><span class="cmd-target-name">Store &amp; Checkout</span><span class="cmd-target-port">Shop</span></div>
+              <span class="cmd-target-desc">Variants, ratings, wishlist, coupons, card/UPI/wallet checkout &amp; invoices.</span>
+            </a>
+            <a class="cmd-target-tile" href="/subscriptions">
+              <div class="cmd-target-top"><span class="cmd-target-name">Plans &amp; Trials</span><span class="cmd-target-port">Billing</span></div>
+              <span class="cmd-target-desc">Monthly or annual billing, upgrades, auto-renew, and member discounts.</span>
+            </a>
+            <a class="cmd-target-tile" href="/seller">
+              <div class="cmd-target-top"><span class="cmd-target-name">Seller Studio</span><span class="cmd-target-port">Vendors</span></div>
+              <span class="cmd-target-desc">Vendor onboarding, product publishing, commissions, and payout ledger.</span>
+            </a>
+            <a class="cmd-target-tile" href="/crm">
+              <div class="cmd-target-top"><span class="cmd-target-name">CRM &amp; ERP</span><span class="cmd-target-port">Ops</span></div>
+              <span class="cmd-target-desc">Lead pipelines, vendor catalogs, purchase order approvals, and restocking.</span>
+            </a>
+            <a class="cmd-target-tile" href="/documents">
+              <div class="cmd-target-top"><span class="cmd-target-name">Documents &amp; Support</span><span class="cmd-target-port">Vault</span></div>
+              <span class="cmd-target-desc">File sharing, CSV import/export, ticket escalation, and internal agent notes.</span>
+            </a>
+            <a class="cmd-target-tile" href="/assistant">
+              <div class="cmd-target-top"><span class="cmd-target-name">AI Assistant &amp; APIs</span><span class="cmd-target-port">API</span></div>
+              <span class="cmd-target-desc">Context-aware workspace search, REST v1 endpoints, and GraphQL gateway.</span>
+            </a>
+          </div>
+          <div class="cmd-console-bar">
+            <span><strong>REST v1 / GraphQL / OpenAPI 3.1</strong> &mdash; shared enterprise data layer</span>
+            <span style="color:#FB7185;">hpvuln.in</span>
+          </div>
+        </div>
+
+        <aside class="cmd-pane cmd-pane-purple" aria-label="Workspace operations">
+          <div class="cmd-pane-head">
+            <span class="cmd-pane-label">Workspace</span>
+            <span class="cmd-tag cmd-tag-purple">Active</span>
+          </div>
+          <div class="cmd-list">
+            <a class="cmd-row" href="/dashboard"><span>Overview Hub</span><span>Live</span></a>
+            <a class="cmd-row" href="/organization"><span>Organizations</span><span>Live</span></a>
+            <a class="cmd-row" href="/logistics"><span>Logistics</span><span>Live</span></a>
+            <a class="cmd-row" href="/developers"><span>Developer API</span><span>v1</span></a>
+            <a class="cmd-row" href="/support"><span>Help Center</span><span>24/7</span></a>
+          </div>
+          <div class="cmd-metric">
+            <strong>33</strong>
+            <span>Relational Data Entities</span>
+          </div>
+        </aside>
+      </div>
+
+      <div class="cmd-foot">
+        <div class="cmd-sectors">
+          <span>Digital Commerce</span>
+          <span>Wallet Finance</span>
+          <span>CRM &amp; ERP</span>
+          <span>Document Vault</span>
+          <span>Developer APIs</span>
+        </div>
+        <div class="cmd-eco-strip">
+          <span class="mono">Single Domain &middot; Unified Identity</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Live Featured Hardware Showcase -->
+<section class="vuln-section vuln-section-alt">
+  <div class="container">
+    <div class="ws-head-row" style="margin-bottom:28px;">
+      <div>
+        <span class="section-tag mono">02 &middot; Featured Hardware</span>
+        <h2 style="font-size:clamp(1.7rem,3vw,2.4rem); color:#F8FAFC; margin-top:6px;">Built for Teams &amp; Engineering Desks</h2>
+      </div>
+      <a href="/marketplace" class="btn btn-ghost">View All {{ product_count }} Products &rarr;</a>
+    </div>
+
+    <div class="prod-grid">
+      {% for p in featured_products %}
+      <article class="prod-card reveal">
+        <a href="/product/{{ p.slug }}" class="prod-media">
+          <img src="/static/{{ p.image }}?v={{ asset_v }}" alt="{{ p.name }}" width="400" height="300" loading="lazy" />
+          {% if p.badge %}<span class="prod-badge">{{ p.badge }}</span>{% endif %}
+        </a>
+        <div class="prod-body">
+          <span class="prod-cat">{{ p.category }}</span>
+          <a href="/product/{{ p.slug }}" class="prod-title">{{ p.name }}</a>
+          <p class="prod-desc">{{ p.description }}</p>
+          <div class="prod-foot">
+            <span class="prod-price">{{ p.price_cents | money }}</span>
+            <a href="/product/{{ p.slug }}" class="btn btn-primary btn-sm">Inspect</a>
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Interactive Workflow Journeys Explorer -->
+<section class="vuln-section">
+  <div class="container">
+    <div style="max-width:720px; margin-bottom:28px;">
+      <span class="section-tag mono">03 &middot; Connected Journeys</span>
+      <h2 style="font-size:clamp(1.7rem,3vw,2.4rem); color:#F8FAFC; margin-top:6px;">Explore Every Workflow End to End</h2>
+      <p style="color:#D8E2F0; margin-top:8px;">Every feature reads and writes to the same live backend — so actions in the store flow directly into orders, wallet credits, invoices, notifications, analytics, and the AI assistant.</p>
+    </div>
+
+    <div class="ws-grid-3">
+      <a href="/register" class="journey-card reveal">
+        <span class="mono" style="color:#FB7185; font-size:0.7rem;">JOURNEY 01</span>
+        <h3 style="color:#F8FAFC;">Identity &amp; Access Flow</h3>
+        <p class="journey-flow">Register &rarr; Email &amp; Mobile OTP &rarr; TOTP MFA &rarr; Addresses &rarr; Sessions</p>
+      </a>
+      <a href="/marketplace" class="journey-card reveal">
+        <span class="mono" style="color:#FB7185; font-size:0.7rem;">JOURNEY 02</span>
+        <h3 style="color:#F8FAFC;">Order &amp; Fulfillment Flow</h3>
+        <p class="journey-flow">Catalog &rarr; Wishlist &rarr; Cart &rarr; Coupon &rarr; Checkout &rarr; Invoice &rarr; Refund</p>
+      </a>
+      <a href="/subscriptions" class="journey-card reveal">
+        <span class="mono" style="color:#C4B5FD; font-size:0.7rem;">JOURNEY 03</span>
+        <h3 style="color:#F8FAFC;">Billing &amp; Rewards Flow</h3>
+        <p class="journey-flow">Plan Trial &rarr; Upgrade &rarr; Member Discount &rarr; Loyalty &rarr; Wallet Credit</p>
+      </a>
+      <a href="/seller" class="journey-card reveal">
+        <span class="mono" style="color:#C4B5FD; font-size:0.7rem;">JOURNEY 04</span>
+        <h3 style="color:#F8FAFC;">Seller Marketplace Flow</h3>
+        <p class="journey-flow">Apply &rarr; Approval &rarr; Publish Product &rarr; Order Split &rarr; Payout</p>
+      </a>
+      <a href="/erp" class="journey-card reveal">
+        <span class="mono" style="color:#FB7185; font-size:0.7rem;">JOURNEY 05</span>
+        <h3 style="color:#F8FAFC;">Organization &amp; ERP Flow</h3>
+        <p class="journey-flow">Org Setup &rarr; Invite Roles &rarr; CRM Leads &rarr; Vendor PO &rarr; Restock</p>
+      </a>
+      <a href="/assistant" class="journey-card reveal">
+        <span class="mono" style="color:#C4B5FD; font-size:0.7rem;">JOURNEY 06</span>
+        <h3 style="color:#F8FAFC;">Support, Vault &amp; AI Flow</h3>
+        <p class="journey-flow">Upload &rarr; Share Link &rarr; Support Ticket &rarr; Escalate &rarr; AI Search</p>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- CTA Strip -->
+<section class="vuln-section vuln-section-alt">
+  <div class="container">
+    <div class="ws-card ws-card-elev cta-inner reveal">
+      <div class="cta-copy">
+        <span class="section-tag mono">Ready to Explore</span>
+        <h2>Start With a Free Account</h2>
+        <p>Unlock persistent carts, wishlists, wallet credits, document storage, API keys, and the AI workspace assistant — all inside one unified platform.</p>
+      </div>
+      <div class="cta-actions">
+        <a href="/register" class="btn btn-red btn-lg">Create Account</a>
+        <a href="/login" class="btn btn-ghost btn-lg">Sign In</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

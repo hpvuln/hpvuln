@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Logistics &amp; Shipments | HPVuln{% endblock %}
+{% block content %}
+<section class="ws-head-compact">
+  <div class="container">
+    <span class="section-tag mono">Shipping Operations</span>
+    <h1>Logistics &amp; Delivery</h1>
+    <p>Follow active consignments, carrier assignments, and delivery milestones across orders.</p>
+  </div>
+</section>
+<section class="ws-section">
+  <div class="container ws-split">
+    <div class="ws-card">
+      <h2>Shipments</h2>
+      {% if orders %}
+      <div class="ws-table-wrap">
+        <table class="ws-table">
+          <thead><tr><th>Order</th><th>Tracking</th><th>Carrier</th><th>City</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for o in orders %}
+            <tr>
+              <td><a href="/orders/{{ o.order_uid }}" class="prose-link mono">{{ o.order_uid }}</a></td>
+              <td><a href="/tracking/{{ o.tracking_no }}" class="prose-link mono">{{ o.tracking_no }}</a></td>
+              <td>{{ o.carrier_code|replace('_',' ')|title }}</td>
+              <td>{{ o.shipping_city }}</td>
+              <td><span class="status-chip chip-purple">{{ o.status|replace('_',' ') }}</span></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}<p class="ws-muted">No shipments recorded yet.</p>{% endif %}
+    </div>
+
+    {% if can_manage and orders %}
+    <aside class="ws-card ws-card-elev">
+      <h2>Add Tracking Milestone</h2>
+      <form method="post" action="/logistics" class="ws-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <div class="ws-field">
+          <label for="order_uid">Order</label>
+          <select id="order_uid" name="order_uid">{% for o in orders %}<option value="{{ o.order_uid }}">{{ o.order_uid }} ({{ o.tracking_no }})</option>{% endfor %}</select>
+        </div>
+        <div class="ws-field"><label for="milestone">Milestone</label><input id="milestone" name="milestone" required placeholder="Departed regional sorting hub" /></div>
+        <div class="ws-field"><label for="location">Location</label><input id="location" name="location" required placeholder="Bengaluru Hub" /></div>
+        <div class="ws-field">
+          <label for="order_status">Update Order Status</label>
+          <select id="order_status" name="order_status">
+            <option value="packed">Packed</option>
+            <option value="shipped">Shipped</option>
+            <option value="in_transit" selected>In Transit</option>
+            <option value="delivered">Delivered</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-red btn-sm" style="align-self:flex-start;">Record Milestone</button>
+      </form>
+    </aside>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

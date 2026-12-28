@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Wishlist | HPVuln{% endblock %}
+{% block content %}
+<section class="ws-head-compact">
+  <div class="container">
+    <span class="section-tag mono">Saved Gear</span>
+    <h1>My Wishlist</h1>
+    <p>Move saved hardware straight into your cart when you are ready to order.</p>
+  </div>
+</section>
+<section class="ws-section">
+  <div class="container">
+    {% if items %}
+    <div class="prod-grid">
+      {% for p in items %}
+      <article class="prod-card">
+        <a href="/product/{{ p.slug }}" class="prod-media"><img src="/static/{{ p.image }}?v={{ asset_v }}" alt="{{ p.name }}" /></a>
+        <div class="prod-body">
+          <span class="prod-cat">{{ p.category }}</span>
+          <a href="/product/{{ p.slug }}" class="prod-title">{{ p.name }}</a>
+          <div class="prod-foot">
+            <span class="prod-price">{{ p.price_cents | money }}</span>
+            <div class="btn-row">
+              <form method="post" action="/wishlist/toggle/{{ p.id }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+                <input type="hidden" name="next" value="/wishlist" />
+                <button type="submit" class="copy-btn">Remove</button>
+              </form>
+              <a href="/product/{{ p.slug }}" class="btn btn-red btn-sm">View</a>
+            </div>
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="ws-card" style="text-align:center; padding:44px;">
+      <h2>Your wishlist is empty</h2>
+      <p style="margin:8px 0 18px;">Browse the marketplace and save items you want to compare or buy later.</p>
+      <a href="/marketplace" class="btn btn-red">Browse Marketplace</a>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

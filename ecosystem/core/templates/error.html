@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} {{ title }} | HPVuln{% endblock %}
+{% block robots %}noindex,follow{% endblock %}
+{% block content %}
+<section class="error-stage">
+  <div class="error-card">
+    <span class="section-tag mono">HTTP Status</span>
+    <div class="error-code gradient-text">{{ code }}</div>
+    <h1>{{ title }}</h1>
+    <p>{{ message }}</p>
+    <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+      <a href="/" class="btn btn-red">Return Home</a>
+      <a href="/marketplace" class="btn btn-ghost">Marketplace</a>
+      <a href="/support" class="btn btn-primary">Support Center</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

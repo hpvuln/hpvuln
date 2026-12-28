@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}One-Time Code Sign In | HPVuln{% endblock %}
+{% block content %}
+<section class="auth-stage">
+  <div class="auth-box">
+    <span class="section-tag mono">Passwordless Access</span>
+    <h1>One-Time Code Sign In</h1>
+    <p class="auth-sub">Request a single-use sign-in code sent to your registered email address.</p>
+    <form method="post" action="/otp-login" class="ws-form" style="margin-bottom:16px;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+      <input type="hidden" name="action" value="send" />
+      <div class="ws-field">
+        <label for="email">Registered Email</label>
+        <input id="email" name="email" type="email" required placeholder="you@company.com" />
+      </div>
+      <button type="submit" class="btn btn-ghost" style="width:100%;">Send One-Time Code</button>
+    </form>
+    {% if challenge_active %}
+    <form method="post" action="/otp-login" class="ws-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+      <input type="hidden" name="action" value="verify" />
+      <div class="ws-field">
+        <label for="code">Enter 6-Digit Code</label>
+        <input id="code" name="code" type="text" required maxlength="6" placeholder="000000" />
+      </div>
+      <button type="submit" class="btn btn-red" style="width:100%;">Verify &amp; Sign In</button>
+    </form>
+    {% endif %}
+    <div class="auth-links"><a href="/login">&larr; Password sign in</a></div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Document Vault | HPVuln{% endblock %}
+{% block content %}
+<section class="ws-head-compact">
+  <div class="container">
+    <div class="ws-head-row">
+      <div>
+        <span class="section-tag mono">File Operations</span>
+        <h1>Document Vault</h1>
+        <p>Upload validated files (PNG/JPG/WEBP/PDF/CSV/JSON/TXT up to 5 MB), toggle share links, preview CSV tables, and export records.</p>
+      </div>
+      <a href="/documents/export" class="btn btn-primary btn-sm">Export CSV</a>
+    </div>
+  </div>
+</section>
+<section class="ws-section">
+  <div class="container ws-split">
+    <div style="display:flex; flex-direction:column; gap:20px;">
+      <div class="ws-card">
+        <h2>Stored Documents ({{ docs|length }})</h2>
+        {% if docs %}
+        <div class="ws-table-wrap">
+          <table class="ws-table">
+            <thead><tr><th>File</th><th>Type</th><th>Size</th><th>Visibility</th><th>Actions</th></tr></thead>
+            <tbody>
+              {% for d in docs %}
+              <tr>
+                <td>
+                  <a href="/uploads/{{ d.doc_uid }}" class="prose-link">{{ d.original_name }}</a>
+                  <div class="ws-small mono">{{ d.doc_uid }}</div>
+                </td>
+                <td class="ws-small">{{ d.mime_type }}</td>
+                <td class="ws-small">{{ (d.size_bytes / 1024)|round(1) }} KB</td>
+                <td><span class="status-chip {{ 'chip-purple' if d.visibility == 'shared' else ('chip-ok' if d.visibility == 'organization' else '') }}">{{ d.visibility }}</span></td>
+                <td>
+                  <div class="btn-row">
+                    {% if d.user_id == current_user.id %}
+                    <form method="post" action="/documents">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+                      <input type="hidden" name="action" value="share" />
+                      <input type="hidden" name="doc_uid" value="{{ d.doc_uid }}" />
+                      <button type="submit" class="copy-btn">{{ 'Unshare' if d.share_token else 'Share' }}</button>
+                    </form>
+                    {% if d.share_token %}
+                    <button type="button" class="copy-btn" data-copy="{{ url_for('ops.shared_document', share_token=d.share_token, _external=True) }}">Copy Link</button>
+                    {% endif %}
+                    <form method="post" action="/documents" data-confirm="Delete this document permanently?">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+                      <input type="hidden" name="action" value="delete" />
+                      <input type="hidden" name="doc_uid" value="{{ d.doc_uid }}" />
+                      <button type="submit" class="copy-btn">Delete</button>
+                    </form>
+                    {% endif %}
+                  </div>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}<p class="ws-muted">No documents uploaded yet.</p>{% endif %}
+      </div>
+
+      {% if csv_preview %}
+      <div class="ws-card">
+        <h2>CSV Import Preview</h2>
+        <div class="ws-table-wrap">
+          <table class="ws-table">
+            <tbody>
+              {% for row in csv_preview %}
+              <tr>{% for cell in row %}<td>{{ cell }}</td>{% endfor %}</tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+
+    <aside style="display:flex; flex-direction:column; gap:20px;">
+      <div class="ws-card ws-card-elev">
+        <h2>Upload File</h2>
+        <form method="post" action="/documents" enctype="multipart/form-data" class="ws-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+          <input type="hidden" name="action" value="upload" />
+          <div class="ws-field"><label for="file">Select File</label><input id="file" name="file" type="file" required /></div>
+          <div class="ws-field">
+            <label for="visibility">Access Scope</label>
+            <select id="visibility" name="visibility">
+              <option value="private">Private (Only me)</option>
+              <option value="organization">Organization Members</option>
+              <option value="shared">Shareable Token Link</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-red btn-sm" style="align-self:flex-start;">Upload to Vault</button>
+        </form>
+      </div>
+
+      <div class="ws-card">
+        <h2>CSV Quick Preview</h2>
+        <form method="post" action="/documents" enctype="multipart/form-data" class="ws-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+          <input type="hidden" name="action" value="csv_import" />
+          <div class="ws-field"><label for="csv_file">Choose CSV (preview first 25 rows)</label><input id="csv_file" name="csv_file" type="file" accept=".csv" required /></div>
+          <button type="submit" class="btn btn-ghost btn-sm" style="align-self:flex-start;">Preview Rows</button>
+        </form>
+      </div>
+    </aside>
+  </div>
+</section>
+{% endblock %}

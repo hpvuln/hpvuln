@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}Order {{ order.order_uid }} | HPVuln{% endblock %}
+{% block content %}
+<section class="ws-head-compact">
+  <div class="container">
+    <a href="/orders" class="ws-muted">&larr; Back to Orders</a>
+    <div class="ws-head-row" style="margin-top:8px;">
+      <div>
+        <h1>{{ order.order_uid }}</h1>
+        <p>Placed {{ order.created_at }} &middot; Reference <span class="mono">{{ order.payment_ref }}</span></p>
+      </div>
+      <div class="btn-row">
+        <a href="/orders/{{ order.order_uid }}/invoice" class="btn btn-primary btn-sm">View Invoice</a>
+        <a href="/tracking/{{ order.tracking_no }}" class="btn btn-ghost btn-sm">Track {{ order.tracking_no }}</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="ws-section">
+  <div class="container ws-split">
+    <div style="display:flex; flex-direction:column; gap:20px;">
+      <div class="ws-card">
+        <h2>Line Items</h2>
+        <div class="ws-table-wrap">
+          <table class="ws-table">
+            <thead><tr><th>Product</th><th>Variant</th><th>Qty</th><th>Unit</th><th>Total</th></tr></thead>
+            <tbody>
+              {% for i in items %}
+              <tr>
+                <td>{{ i.product_name }}</td>
+                <td>{{ i.variant }}</td>
+                <td>{{ i.qty }}</td>
+                <td>{{ i.unit_price_cents | money }}</td>
+                <td>{{ (i.unit_price_cents * i.qty) | money }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="ws-card">
+        <h2>Shipment Timeline</h2>
+        <div class="timeline">
+          {% for s in shipments %}
+          <div class="timeline-step">
+            <strong style="color:#F8FAFC;">{{ s.milestone }}</strong>
+            <div class="ws-muted">{{ s.carrier_name }} &middot; {{ s.location }}</div>
+            <div class="ws-small">{{ s.created_at }}</div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      {% if refunds %}
+      <div class="ws-card">
+        <h2>Returns &amp; Refunds</h2>
+        {% for r in refunds %}
+        <div style="padding:12px; border-radius:10px; background:#07090E; border:1px solid rgba(255,255,255,0.08); margin-top:8px;">
+          <div style="display:flex; justify-content:space-between;">
+            <strong class="mono">{{ r.refund_uid }} ({{ r.kind|title }})</strong>
+            <span class="status-chip {{ 'chip-ok' if r.status == 'approved' else ('chip-bad' if r.status == 'rejected' else 'chip-warn') }}">{{ r.status }}</span>
+          </div>
+          <div class="ws-muted" style="margin-top:4px;">{{ r.amount_cents | money }} &mdash; {{ r.reason }}</div>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+
+    <aside style="display:flex; flex-direction:column; gap:20px;">
+      <div class="ws-card ws-card-elev">
+        <h2>Status &amp; Totals</h2>
+        <span class="status-chip chip-purple" style="margin-bottom:14px;">{{ order.status|replace('_',' ') }}</span>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <div style="display:flex; justify-content:space-between;"><span class="ws-muted">Subtotal</span><span>{{ order.subtotal_cents | money }}</span></div>
+          {% if order.discount_cents > 0 %}<div style="display:flex; justify-content:space-between; color:#6EE7B7;"><span>Discount</span><span>-{{ order.discount_cents | money }}</span></div>{% endif %}
+          <div style="display:flex; justify-content:space-between;"><span class="ws-muted">Shipping</span><span>{{ order.shipping_cents | money }}</span></div>
+          <div style="display:flex; justify-content:space-between;"><span class="ws-muted">Tax</span><span>{{ order.tax_cents | money }}</span></div>
+          <div style="display:flex; justify-content:space-between; font-size:1.2rem; font-weight:700; color:#F8FAFC; padding-top:8px; border-top:1px solid rgba(255,255,255,0.1);"><span>Total</span><span>{{ order.total_cents | money }}</span></div>
+        </div>
+        <div class="ws-muted" style="margin-top:16px;">Ship to: {{ order.shipping_name }}, {{ order.shipping_address }}, {{ order.shipping_city }} {{ order.shipping_postal }}</div>
+      </div>
+
+      {% if order.status in ('pending','paid','processing') %}
+      <div class="ws-card">
+        <h3>Cancel Order</h3>
+        <p class="ws-muted" style="margin-bottom:12px;">Immediate cancellation refunds the full total directly to your Wallet.</p>
+        <form method="post" action="/orders/{{ order.order_uid }}/cancel" data-confirm="Cancel this order and refund to wallet?">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+          <button type="submit" class="btn btn-red btn-sm" style="width:100%;">Cancel &amp; Refund to Wallet</button>
+        </form>
+      </div>
+      {% endif %}
+
+      <div class="ws-card">
+        <h3>Request Return / Refund</h3>
+        <form method="post" action="/orders/{{ order.order_uid }}/refund" class="ws-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+          <div class="ws-field">
+            <label for="kind">Request Type</label>
+            <select id="kind" name="kind">
+              <option value="refund">Full / Partial Refund</option>
+              <option value="return">Return Pickup</option>
+              <option value="replacement">Hardware Replacement</option>
+            </select>
+          </div>
+          <div class="ws-field">
+            <label for="amount">Amount ($)</label>
+            <input id="amount" name="amount" type="number" step="0.01" min="1" max="{{ '%.2f'|format(order.total_cents/100) }}" value="{{ '%.2f'|format(order.total_cents/100) }}" />
+          </div>
+          <div class="ws-field">
+            <label for="reason">Reason</label>
+            <textarea id="reason" name="reason" rows="3" required minlength="8" placeholder="Describe the issue..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-ghost btn-sm">Submit Request</button>
+        </form>
+      </div>
+    </aside>
+  </div>
+</section>
+{% endblock %}

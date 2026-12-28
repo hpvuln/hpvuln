@@ -9,4 +9,4 @@ COPY . .
 
 EXPOSE 80
 
-CMD ["sh", "-c", "exec gunicorn --bind 0.0.0.0:${PORT:-80} --workers 2 --threads 4 --timeout 60 app:app"]
+CMD ["sh", "-c", "exec gunicorn --preload --bind 0.0.0.0:${PORT:-80} --workers 2 --threads 4 --timeout 60 app:app"]

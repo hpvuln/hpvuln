@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+{% block title %}Account Settings | HPVuln{% endblock %}
+{% block content %}
+<section class="ws-head-compact">
+  <div class="container">
+    <div class="ws-head-row">
+      <div>
+        <span class="section-tag mono">Identity &amp; Profile</span>
+        <h1>{{ current_user.full_name }}</h1>
+        <p>Role: <strong style="color:#F8FAFC;">{{ role_label }}</strong>{% if org %} &middot; {{ org.name }}{% endif %}</p>
+      </div>
+      <div class="btn-row">
+        <a href="/account/password" class="btn btn-ghost btn-sm">Change Password</a>
+        <form method="post" action="/logout">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+          <button type="submit" class="btn btn-red btn-sm">Sign Out</button>
+        </form>
+      </div>
+    </div>
+    <div style="margin-top:16px; display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+      <span class="mono-code">ID: {{ current_user.user_uid }}</span>
+      <button type="button" class="copy-btn" data-copy="{{ current_user.user_uid }}">Copy User ID</button>
+      <span class="status-chip {{ 'chip-ok' if current_user.email_verified else 'chip-warn' }}">Email {{ 'Verified' if current_user.email_verified else 'Unverified' }}</span>
+      <span class="status-chip {{ 'chip-ok' if current_user.phone_verified else 'chip-warn' }}">Mobile {{ 'Verified' if current_user.phone_verified else 'Unverified' }}</span>
+      <span class="status-chip {{ 'chip-purple' if current_user.mfa_enabled else '' }}">MFA {{ 'Enabled' if current_user.mfa_enabled else 'Off' }}</span>
+    </div>
+  </div>
+</section>
+
+<section class="ws-section">
+  <div class="container ws-grid-2">
+    <div class="ws-card">
+      <h2>Profile &amp; Avatar</h2>
+      {% if current_user.avatar_upload_uid %}
+      <img src="/uploads/{{ current_user.avatar_upload_uid }}" alt="Avatar" style="width:72px; height:72px; border-radius:14px; object-fit:cover; margin-bottom:14px; border:1px solid rgba(255,255,255,0.16);" />
+      {% endif %}
+      <form method="post" action="/account" class="ws-form" style="margin-bottom:18px;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <div class="ws-field">
+          <label for="full_name">Display Name</label>
+          <input id="full_name" name="full_name" type="text" required value="{{ current_user.full_name }}" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm" style="align-self:flex-start;">Update Name</button>
+      </form>
+      <form method="post" action="/account/avatar" enctype="multipart/form-data" class="ws-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <div class="ws-field">
+          <label for="avatar">Profile Picture (PNG/JPG/WEBP, max 5 MB)</label>
+          <input id="avatar" name="avatar" type="file" accept=".png,.jpg,.jpeg,.webp" required />
+        </div>
+        <button type="submit" class="btn btn-ghost btn-sm" style="align-self:flex-start;">Upload Picture</button>
+      </form>
+    </div>
+
+    <div class="ws-card">
+      <h2>Email &amp; Mobile Verification</h2>
+      <form method="post" action="/account/email" class="ws-form" style="margin-bottom:16px;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <div class="ws-field">
+          <label for="chg_email">Primary Email</label>
+          <input id="chg_email" name="email" type="email" required value="{{ current_user.email }}" />
+        </div>
+        <div class="ws-field">
+          <label for="email_pw">Confirm With Password</label>
+          <input id="email_pw" name="current_password" type="password" required placeholder="Current password" />
+        </div>
+        <div class="btn-row">
+          <button type="submit" class="btn btn-ghost btn-sm">Change Email</button>
+          {% if not current_user.email_verified %}<a href="/verify-email" class="btn btn-red btn-sm">Verify Email</a>{% endif %}
+        </div>
+      </form>
+      <form method="post" action="/account/phone" class="ws-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <div class="ws-field">
+          <label for="chg_phone">Mobile Number</label>
+          <input id="chg_phone" name="phone" type="tel" value="{{ current_user.phone or '' }}" placeholder="+91 98480 00000" />
+        </div>
+        <div class="btn-row">
+          <button type="submit" class="btn btn-ghost btn-sm">Save Mobile</button>
+          {% if not current_user.phone_verified %}<a href="/verify-mobile" class="btn btn-primary btn-sm">Verify Mobile</a>{% endif %}
+        </div>
+      </form>
+    </div>
+
+    <div class="ws-card">
+      <h2>Two-Factor Authentication (TOTP)</h2>
+      {% if current_user.mfa_enabled %}
+        <p style="margin-bottom:14px;">Authenticator app verification is active for every sign-in.</p>
+        <form method="post" action="/account/mfa" class="ws-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+          <input type="hidden" name="action" value="disable" />
+          <div class="ws-field">
+            <label for="mfa_dis_pw">Current Password to Disable</label>
+            <input id="mfa_dis_pw" name="current_password" type="password" required />
+          </div>
+          <button type="submit" class="btn btn-ghost btn-sm" style="align-self:flex-start;">Disable MFA</button>
+        </form>
+      {% elif pending_mfa %}
+        <p style="margin-bottom:10px;">Add this setup key to Google Authenticator, Authy, or 1Password:</p>
+        <div class="btn-row" style="margin-bottom:12px;">
+          <span class="mono-code">{{ pending_mfa }}</span>
+          <button type="button" class="copy-btn" data-copy="{{ pending_mfa }}">Copy Key</button>
+        </div>
+        <form method="post" action="/account/mfa" class="ws-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+          <input type="hidden" name="action" value="confirm" />
+          <div class="ws-field">
+            <label for="mfa_code">Enter 6-Digit Code</label>
+            <input id="mfa_code" name="code" type="text" required pattern="[0-9]{6}" maxlength="6" placeholder="123456" />
+          </div>
+          <button type="submit" class="btn btn-red btn-sm" style="align-self:flex-start;">Activate MFA</button>
+        </form>
+      {% else %}
+        <p style="margin-bottom:14px;">Protect your account with time-based 6-digit authenticator codes.</p>
+        <form method="post" action="/account/mfa">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+          <input type="hidden" name="action" value="start" />
+          <button type="submit" class="btn btn-primary btn-sm">Set Up Authenticator</button>
+        </form>
+      {% endif %}
+    </div>
+
+    <div class="ws-card">
+      <h2>Saved Addresses</h2>
+      {% if addresses %}
+      <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:16px;">
+        {% for a in addresses %}
+        <div style="padding:12px; border-radius:10px; background:#07090E; border:1px solid rgba(255,255,255,0.08); display:flex; justify-content:space-between; gap:10px;">
+          <div>
+            <strong style="color:#F8FAFC;">{{ a.label }}</strong> {% if a.is_default %}<span class="status-chip chip-purple">Default</span>{% endif %}
+            <div class="ws-muted">{{ a.recipient }} &mdash; {{ a.street }}, {{ a.city }} {{ a.postal }}, {{ a.country }}</div>
+          </div>
+          <form method="post" action="/account/addresses">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+            <input type="hidden" name="action" value="delete" />
+            <input type="hidden" name="addr_uid" value="{{ a.addr_uid }}" />
+            <button type="submit" class="copy-btn">Remove</button>
+          </form>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+      <form method="post" action="/account/addresses" class="ws-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <input type="hidden" name="action" value="add" />
+        <div class="ws-row">
+          <div class="ws-field"><label for="adr_label">Label</label><input id="adr_label" name="label" value="Office" /></div>
+          <div class="ws-field"><label for="adr_rec">Recipient</label><input id="adr_rec" name="recipient" value="{{ current_user.full_name }}" /></div>
+        </div>
+        <div class="ws-field"><label for="adr_st">Street Address</label><input id="adr_st" name="street" required placeholder="42 Innovation Ave" /></div>
+        <div class="ws-row">
+          <div class="ws-field"><label for="adr_city">City</label><input id="adr_city" name="city" required placeholder="Hyderabad" /></div>
+          <div class="ws-field"><label for="adr_zip">Postal Code</label><input id="adr_zip" name="postal" required placeholder="500081" /></div>
+        </div>
+        <label class="ws-check"><input type="checkbox" name="is_default" value="1" /> Set as default shipping address</label>
+        <button type="submit" class="btn btn-primary btn-sm" style="align-self:flex-start;">Add Address</button>
+      </form>
+    </div>
+
+    <div class="ws-card" style="grid-column: 1 / -1;">
+      <h2>Active Sessions</h2>
+      <div class="ws-table-wrap">
+        <table class="ws-table">
+          <thead><tr><th>Device</th><th>IP</th><th>Created</th><th>Last Seen</th><th>Action</th></tr></thead>
+          <tbody>
+            {% for s in sessions %}
+            <tr>
+              <td>{{ s.user_agent[:60] }} {% if s.session_uid == current_session_uid %}<span class="status-chip chip-ok">Current</span>{% endif %}</td>
+              <td class="mono">{{ s.ip_address }}</td>
+              <td class="ws-small">{{ s.created_at }}</td>
+              <td class="ws-small">{{ s.last_seen }}</td>
+              <td>
+                <form method="post" action="/account/sessions/{{ s.session_uid }}/revoke">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+                  <button type="submit" class="copy-btn">Revoke</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="ws-card" style="grid-column: 1 / -1; border-color:rgba(255,51,88,0.3);">
+      <h2>Deactivate or Close Account</h2>
+      <p style="margin-bottom:14px;">Pause your account temporarily or deactivate it permanently. Contact Support anytime for account recovery.</p>
+      <form method="post" action="/account/deactivate" data-confirm="Confirm account deactivation?" class="ws-row" style="align-items:end;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <div class="ws-field"><label for="deact_pw">Current Password</label><input id="deact_pw" name="current_password" type="password" required /></div>
+        <div class="btn-row">
+          <button type="submit" name="mode" value="suspend" class="btn btn-ghost btn-sm">Suspend Account</button>
+          <button type="submit" name="mode" value="delete" class="btn btn-red btn-sm">Close Account</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

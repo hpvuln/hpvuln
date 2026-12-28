@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Track {{ order.tracking_no }} | HPVuln{% endblock %}
+{% block content %}
+<section class="ws-head-compact">
+  <div class="container">
+    <span class="section-tag mono">Live Shipment Tracking</span>
+    <h1>{{ order.tracking_no }}</h1>
+    <p>Order {{ order.order_uid }} &middot; Destination: {{ order.shipping_city }} &middot; Status: <strong style="color:#FB7185;">{{ order.status|replace('_',' ')|title }}</strong></p>
+  </div>
+</section>
+<section class="ws-section">
+  <div class="container" style="max-width:760px;">
+    <div class="ws-card">
+      <h2>Delivery Milestones</h2>
+      <div class="timeline" style="margin-top:16px;">
+        {% for m in milestones %}
+        <div class="timeline-step">
+          <strong style="color:#F8FAFC;">{{ m.milestone }}</strong>
+          <div class="ws-muted">{{ m.carrier_name }} &middot; {{ m.location }}</div>
+          <div class="ws-small">{{ m.created_at }}</div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

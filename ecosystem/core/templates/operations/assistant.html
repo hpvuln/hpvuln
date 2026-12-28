@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}AI Business Assistant | HPVuln{% endblock %}
+{% block content %}
+<section class="ws-head-compact">
+  <div class="container">
+    <div class="ws-head-row">
+      <div>
+        <span class="section-tag mono">Workspace Intelligence</span>
+        <h1>AI Business Assistant</h1>
+        <p>Ask natural questions about your orders, wallet, loyalty points, subscriptions, support tickets, documents, or the product catalog.</p>
+      </div>
+      <form method="post" action="/assistant">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <input type="hidden" name="action" value="clear" />
+        <button type="submit" class="btn btn-ghost btn-sm">Clear Thread</button>
+      </form>
+    </div>
+  </div>
+</section>
+<section class="ws-section">
+  <div class="container" style="max-width:860px;">
+    <div class="ws-card">
+      <div class="chat-log" style="margin-bottom:16px;">
+        {% if not messages %}
+        <div class="chat-msg chat-assistant">Hello {{ current_user.full_name }}! I retrieve grounded answers strictly from your authorized workspace data and live hardware catalog. Try asking:
+• "Show my recent orders"
+• "What is my wallet balance and plan?"
+• "List my documents"
+• "Recommend a router or NVMe SSD"</div>
+        {% endif %}
+        {% for m in messages %}
+        <div class="chat-msg {{ 'chat-user' if m.role == 'user' else 'chat-assistant' }}">
+          {{ m.content }}
+          {% if m.sources %}
+          <div class="chat-sources">
+            {% for s in m.sources %}<a href="{{ s.href }}">{{ s.label }} &rarr;</a>{% endfor %}
+          </div>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      <form method="post" action="/assistant" style="display:flex; gap:10px; flex-wrap:wrap;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <input type="hidden" name="action" value="ask" />
+        <input name="prompt" type="text" required maxlength="500" class="ws-input" style="flex:1; min-width:220px;" placeholder="Ask about orders, wallet, tickets, documents, or hardware..." />
+        <button type="submit" class="btn btn-red">Ask Assistant</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

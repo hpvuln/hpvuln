@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Authenticator Verification | HPVuln{% endblock %}
+{% block content %}
+<section class="auth-stage">
+  <div class="auth-box">
+    <span class="section-tag mono">Two-Factor Check</span>
+    <h1>Enter 6-Digit Code</h1>
+    <p class="auth-sub">Open your authenticator app and enter the current 6-digit verification code.</p>
+    <form method="post" action="/mfa" class="ws-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+      <div class="ws-field">
+        <label for="code">Authenticator Code</label>
+        <input id="code" name="code" type="text" required pattern="[0-9]{6}" maxlength="6" placeholder="123456" autocomplete="one-time-code" />
+      </div>
+      <button type="submit" class="btn btn-red" style="width:100%;">Verify &amp; Continue</button>
+    </form>
+    <div class="auth-links"><a href="/login">&larr; Back to sign in</a></div>
+  </div>
+</section>
+{% endblock %}

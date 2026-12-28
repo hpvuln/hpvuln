@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Organization &amp; Team | HPVuln{% endblock %}
+{% block content %}
+<section class="ws-head-compact">
+  <div class="container">
+    <span class="section-tag mono">Team Governance</span>
+    <h1>{{ org.name if org else 'Organization Management' }}</h1>
+    <p>{% if org %}{{ org.industry }} &middot; Plan: {{ org.plan_code|title }} &middot; ID: <span class="mono">{{ org.org_uid }}</span>{% else %}Create a workspace organization to invite teammates and unlock CRM &amp; ERP tools.{% endif %}</p>
+  </div>
+</section>
+<section class="ws-section">
+  <div class="container ws-grid-2">
+    <div class="ws-card">
+      <h2>Team Members ({{ members|length }})</h2>
+      {% if members %}
+      <div class="ws-table-wrap">
+        <table class="ws-table">
+          <thead><tr><th>Name</th><th>Email</th><th>Role</th></tr></thead>
+          <tbody>
+            {% for m in members %}
+            <tr>
+              <td style="color:#F8FAFC; font-weight:500;">{{ m.full_name }}</td>
+              <td class="ws-muted">{{ m.email }}</td>
+              <td><span class="status-chip chip-purple">{{ role_labels.get(m.role, m.role) }}</span></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="ws-muted">No organization linked yet.</p>
+      {% endif %}
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:20px;">
+      {% if can_manage and org %}
+      <div class="ws-card ws-card-elev">
+        <h2>Invite Employee</h2>
+        <form method="post" action="/organization" class="ws-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+          <input type="hidden" name="action" value="invite" />
+          <div class="ws-field"><label for="inv_email">Work Email</label><input id="inv_email" name="email" type="email" required placeholder="teammate@company.com" /></div>
+          <div class="ws-field">
+            <label for="assigned_role">Assigned Role</label>
+            <select id="assigned_role" name="assigned_role">
+              <option value="customer">Customer</option>
+              <option value="premium_customer">Premium Customer</option>
+              <option value="seller">Seller</option>
+              <option value="support_agent">Support Agent</option>
+              <option value="finance_manager">Finance Manager</option>
+              <option value="moderator">Moderator</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-red btn-sm" style="align-self:flex-start;">Send Invitation</button>
+        </form>
+      </div>
+      {% endif %}
+
+      <div class="ws-card">
+        <h2>Create New Organization</h2>
+        <form method="post" action="/organization" class="ws-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+          <input type="hidden" name="action" value="create_org" />
+          <div class="ws-field"><label for="org_name">Organization Name</label><input id="org_name" name="name" required placeholder="Orion Systems Pvt. Ltd." /></div>
+          <div class="ws-row">
+            <div class="ws-field"><label for="org_ind">Industry</label><input id="org_ind" name="industry" value="Technology" /></div>
+            <div class="ws-field"><label for="org_dom">Domain</label><input id="org_dom" name="domain" placeholder="orion.example" /></div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm" style="align-self:flex-start;">Create Organization</button>
+        </form>
+      </div>
+    </div>
+
+    {% if invites %}
+    <div class="ws-card" style="grid-column:1 / -1;">
+      <h2>Pending Invitations</h2>
+      <div class="ws-table-wrap">
+        <table class="ws-table">
+          <thead><tr><th>ID</th><th>Email</th><th>Role</th><th>Status</th><th>Created</th></tr></thead>
+          <tbody>{% for i in invites %}<tr><td class="mono">{{ i.invite_uid }}</td><td>{{ i.email }}</td><td>{{ role_labels.get(i.assigned_role, i.assigned_role) }}</td><td><span class="status-chip chip-warn">{{ i.status }}</span></td><td class="ws-small">{{ i.created_at }}</td></tr>{% endfor %}</tbody>
+        </table>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Notifications | HPVuln{% endblock %}
+{% block content %}
+<section class="ws-head-compact">
+  <div class="container">
+    <div class="ws-head-row">
+      <div>
+        <span class="section-tag mono">Activity Feed</span>
+        <h1>Notification Center</h1>
+        <p>Account verification notices, order alerts, billing updates, and support replies.</p>
+      </div>
+      <form method="post" action="/notifications">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <input type="hidden" name="action" value="read_all" />
+        <button type="submit" class="btn btn-ghost btn-sm">Mark All Read</button>
+      </form>
+    </div>
+  </div>
+</section>
+<section class="ws-section">
+  <div class="container ws-split">
+    <div class="ws-card">
+      <h2>Alerts ({{ items|length }})</h2>
+      {% if items %}
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        {% for n in items %}
+        <div style="padding:14px; border-radius:12px; background:{{ '#101622' if not n.is_read else '#07090E' }}; border:1px solid {{ 'rgba(255,51,88,0.45)' if not n.is_read else 'rgba(255,255,255,0.08)' }};">
+          <div style="display:flex; justify-content:space-between; gap:10px;">
+            <strong style="color:#F8FAFC;">{{ n.title }}</strong>
+            <span class="status-chip {{ 'chip-bad' if not n.is_read else '' }}">{{ n.category }}</span>
+          </div>
+          <p class="ws-muted" style="margin:6px 0;">{{ n.message }}</p>
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="ws-small">{{ n.created_at }}</span>
+            <div class="btn-row">
+              {% if n.link_url %}<a href="{{ n.link_url }}" class="prose-link ws-small">Open &rarr;</a>{% endif %}
+              {% if not n.is_read %}
+              <form method="post" action="/notifications">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+                <input type="hidden" name="action" value="read_one" />
+                <input type="hidden" name="notif_uid" value="{{ n.notif_uid }}" />
+                <button type="submit" class="copy-btn">Mark Read</button>
+              </form>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}<p class="ws-muted">No notifications right now.</p>{% endif %}
+    </div>
+
+    <aside class="ws-card ws-card-elev">
+      <h2>Preferences</h2>
+      <form method="post" action="/notifications" class="ws-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <input type="hidden" name="action" value="prefs" />
+        <label class="ws-check"><input type="checkbox" name="email_enabled" value="1" {{ 'checked' if (not prefs or prefs.email_enabled) else '' }} /> Email Notifications</label>
+        <label class="ws-check"><input type="checkbox" name="sms_enabled" value="1" {{ 'checked' if (prefs and prefs.sms_enabled) else '' }} /> SMS Alerts</label>
+        <label class="ws-check"><input type="checkbox" name="push_enabled" value="1" {{ 'checked' if (not prefs or prefs.push_enabled) else '' }} /> In-App Push Feed</label>
+        <label class="ws-check"><input type="checkbox" name="order_alerts" value="1" {{ 'checked' if (not prefs or prefs.order_alerts) else '' }} /> Order &amp; Shipping Updates</label>
+        <label class="ws-check"><input type="checkbox" name="payment_alerts" value="1" {{ 'checked' if (not prefs or prefs.payment_alerts) else '' }} /> Billing &amp; Wallet Receipts</label>
+        <label class="ws-check"><input type="checkbox" name="marketing_enabled" value="1" {{ 'checked' if (not prefs or prefs.marketing_enabled) else '' }} /> Product Offers &amp; Updates</label>
+        <button type="submit" class="btn btn-primary btn-sm" style="align-self:flex-start;">Save Preferences</button>
+      </form>
+    </aside>
+  </div>
+</section>
+{% endblock %}

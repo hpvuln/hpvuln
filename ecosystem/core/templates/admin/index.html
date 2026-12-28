@@ -1,0 +1,247 @@
+{% extends "base.html" %}
+{% block title %}Admin Console | HPVuln{% endblock %}
+{% block robots %}noindex,nofollow{% endblock %}
+{% block content %}
+<section class="ws-head-compact">
+  <div class="container">
+    <span class="section-tag mono">Internal Operations</span>
+    <h1>Administration Console</h1>
+    <p>Signed in as <strong style="color:#F8FAFC;">{{ current_user.full_name }}</strong> ({{ role_labels.get(current_user.role, current_user.role) }}).</p>
+    <div class="ws-subnav">
+      <a href="/admin?tab=overview" class="ws-pill {{ 'active' if tab == 'overview' else '' }}">Overview</a>
+      {% if is_admin %}<a href="/admin?tab=users" class="ws-pill {{ 'active' if tab == 'users' else '' }}">Users &amp; Roles</a>{% endif %}
+      {% if is_admin %}<a href="/admin?tab=sellers" class="ws-pill {{ 'active' if tab == 'sellers' else '' }}">Sellers ({{ kpis.pending_sellers }})</a>{% endif %}
+      {% if can('catalog.moderate') %}<a href="/admin?tab=products" class="ws-pill {{ 'active' if tab == 'products' else '' }}">Catalog &amp; Reviews</a>{% endif %}
+      {% if can('finance.manage') %}<a href="/admin?tab=finance" class="ws-pill {{ 'active' if tab == 'finance' else '' }}">Refunds ({{ kpis.pending_refunds }})</a>{% endif %}
+      {% if can('support.agent') %}<a href="/admin?tab=support" class="ws-pill {{ 'active' if tab == 'support' else '' }}">Support ({{ kpis.open_tickets }})</a>{% endif %}
+      {% if is_admin %}<a href="/admin?tab=config" class="ws-pill {{ 'active' if tab == 'config' else '' }}">System Config</a>{% endif %}
+      {% if can('audit.read') %}<a href="/admin?tab=audit" class="ws-pill {{ 'active' if tab == 'audit' else '' }}">Audit Logs</a>{% endif %}
+      {% if is_admin %}<a href="/admin?tab=controls" class="ws-pill {{ 'active' if tab == 'controls' else '' }}">Control Registry</a>{% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="ws-section">
+  <div class="container">
+    {% if tab == 'overview' %}
+    <div class="ws-grid-4">
+      <div class="kpi-card"><div class="kpi-label">Registered Users</div><div class="kpi-val">{{ kpis.users }}</div><div class="kpi-sub">{{ kpis.orgs }} organizations</div></div>
+      <div class="kpi-card"><div class="kpi-label">Gross Revenue</div><div class="kpi-val" style="color:#6EE7B7;">{{ kpis.revenue_cents | money }}</div><div class="kpi-sub">{{ kpis.orders }} total orders</div></div>
+      <div class="kpi-card"><div class="kpi-label">Pending Approvals</div><div class="kpi-val">{{ kpis.pending_sellers + kpis.pending_products + kpis.pending_refunds }}</div><div class="kpi-sub">{{ kpis.pending_sellers }} sellers · {{ kpis.pending_products }} SKUs · {{ kpis.pending_refunds }} refunds</div></div>
+      <div class="kpi-card"><div class="kpi-label">Open Support Queue</div><div class="kpi-val">{{ kpis.open_tickets }}</div><div class="kpi-sub">Active tickets</div></div>
+    </div>
+    {% elif tab == 'users' and is_admin %}
+    <div class="ws-card">
+      <h2>User Accounts &amp; 10-Role RBAC</h2>
+      <div class="ws-table-wrap">
+        <table class="ws-table">
+          <thead><tr><th>User</th><th>Email</th><th>Status</th><th>Role Assignment</th><th>Action</th></tr></thead>
+          <tbody>
+            {% for u in users_list %}
+            <tr>
+              <td><strong style="color:#F8FAFC;">{{ u.full_name }}</strong><div class="ws-small mono">{{ u.user_uid[:16] }}…</div></td>
+              <td>{{ u.email }}</td>
+              <td><span class="status-chip {{ 'chip-bad' if u.is_suspended else 'chip-ok' }}">{{ 'Suspended' if u.is_suspended else 'Active' }}</span></td>
+              <td>
+                <form method="post" action="/admin" style="display:flex; gap:6px;">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+                  <input type="hidden" name="action" value="set_role" />
+                  <input type="hidden" name="user_uid" value="{{ u.user_uid }}" />
+                  <select name="role" class="ws-input" style="padding:5px 8px; font-size:0.78rem;">
+                    {% for r in roles %}
+                    {% if r != 'super_administrator' or is_super %}
+                    <option value="{{ r }}" {{ 'selected' if u.role == r else '' }}>{{ role_labels[r] }}</option>
+                    {% endif %}
+                    {% endfor %}
+                  </select>
+                  <button type="submit" class="copy-btn">Save</button>
+                </form>
+              </td>
+              <td>
+                {% if u.user_uid != current_user.user_uid %}
+                <form method="post" action="/admin">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+                  <input type="hidden" name="action" value="toggle_suspend" />
+                  <input type="hidden" name="user_uid" value="{{ u.user_uid }}" />
+                  <button type="submit" class="copy-btn">{{ 'Restore' if u.is_suspended else 'Suspend' }}</button>
+                </form>
+                {% else %}—{% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% elif tab == 'sellers' and is_admin %}
+    <div class="ws-card">
+      <h2>Seller Applications</h2>
+      <div class="ws-table-wrap">
+        <table class="ws-table">
+          <thead><tr><th>Store</th><th>Owner</th><th>Balance</th><th>Status</th><th>Decision</th></tr></thead>
+          <tbody>
+            {% for s in sellers_list %}
+            <tr>
+              <td><strong style="color:#F8FAFC;">{{ s.store_name }}</strong><div class="ws-small">{{ s.business_email }}</div></td>
+              <td>{{ s.full_name }}</td>
+              <td>{{ s.balance_cents | money }}</td>
+              <td><span class="status-chip {{ 'chip-ok' if s.status == 'approved' else ('chip-bad' if s.status == 'rejected' else 'chip-warn') }}">{{ s.status }}</span></td>
+              <td>
+                <div class="btn-row">
+                  <form method="post" action="/admin"><input type="hidden" name="csrf_token" value="{{ csrf_token }}" /><input type="hidden" name="action" value="approve_seller" /><input type="hidden" name="seller_uid" value="{{ s.seller_uid }}" /><button type="submit" class="copy-btn">Approve</button></form>
+                  <form method="post" action="/admin"><input type="hidden" name="csrf_token" value="{{ csrf_token }}" /><input type="hidden" name="action" value="reject_seller" /><input type="hidden" name="seller_uid" value="{{ s.seller_uid }}" /><button type="submit" class="copy-btn">Reject</button></form>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% elif tab == 'products' and can('catalog.moderate') %}
+    <div style="display:flex; flex-direction:column; gap:24px;">
+      <div class="ws-card">
+        <h2>Product Moderation</h2>
+        <div class="ws-table-wrap">
+          <table class="ws-table">
+            <thead><tr><th>SKU</th><th>Product</th><th>Price</th><th>Stock</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody>
+              {% for p in products_list %}
+              <tr>
+                <td class="mono">{{ p.sku }}</td>
+                <td>{{ p.name }}<div class="ws-small">{{ p.store_name or 'Official' }}</div></td>
+                <td>{{ p.price_cents | money }}</td>
+                <td>{{ p.stock }}</td>
+                <td><span class="status-chip {{ 'chip-ok' if p.approval_status == 'approved' else 'chip-warn' }}">{{ p.approval_status }}</span></td>
+                <td>
+                  <div class="btn-row">
+                    <form method="post" action="/admin"><input type="hidden" name="csrf_token" value="{{ csrf_token }}" /><input type="hidden" name="action" value="approve_product" /><input type="hidden" name="product_uid" value="{{ p.product_uid }}" /><button type="submit" class="copy-btn">Approve</button></form>
+                    <form method="post" action="/admin"><input type="hidden" name="csrf_token" value="{{ csrf_token }}" /><input type="hidden" name="action" value="reject_product" /><input type="hidden" name="product_uid" value="{{ p.product_uid }}" /><button type="submit" class="copy-btn">Reject</button></form>
+                  </div>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="ws-card">
+        <h2>Review Moderation</h2>
+        <div class="ws-table-wrap">
+          <table class="ws-table">
+            <thead><tr><th>Product</th><th>Author</th><th>Rating</th><th>Comment</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+              {% for r in reviews_list %}
+              <tr>
+                <td>{{ r.product_name }}</td><td>{{ r.full_name }}</td><td>{{ r.rating }}/5</td><td>{{ r.comment[:80] }}</td>
+                <td><span class="status-chip {{ 'chip-ok' if r.status == 'visible' else 'chip-warn' }}">{{ r.status }}</span></td>
+                <td><form method="post" action="/admin"><input type="hidden" name="csrf_token" value="{{ csrf_token }}" /><input type="hidden" name="action" value="toggle_review" /><input type="hidden" name="review_id" value="{{ r.id }}" /><button type="submit" class="copy-btn">Toggle</button></form></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    {% elif tab == 'finance' and can('finance.manage') %}
+    <div class="ws-card">
+      <h2>Refund &amp; Replacement Approvals</h2>
+      {% if refunds_list %}
+      <div class="ws-table-wrap">
+        <table class="ws-table">
+          <thead><tr><th>ID</th><th>Order</th><th>Customer</th><th>Type</th><th>Amount</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody>
+            {% for r in refunds_list %}
+            <tr>
+              <td class="mono">{{ r.refund_uid }}</td>
+              <td class="mono">{{ r.order_uid }}</td>
+              <td>{{ r.full_name }}</td>
+              <td>{{ r.kind|title }}</td>
+              <td>{{ r.amount_cents | money }}</td>
+              <td><span class="status-chip {{ 'chip-ok' if r.status == 'approved' else ('chip-bad' if r.status == 'rejected' else 'chip-warn') }}">{{ r.status }}</span></td>
+              <td>
+                {% if r.status == 'pending' %}
+                <div class="btn-row">
+                  <form method="post" action="/admin"><input type="hidden" name="csrf_token" value="{{ csrf_token }}" /><input type="hidden" name="action" value="approve_refund" /><input type="hidden" name="refund_uid" value="{{ r.refund_uid }}" /><button type="submit" class="copy-btn">Approve</button></form>
+                  <form method="post" action="/admin"><input type="hidden" name="csrf_token" value="{{ csrf_token }}" /><input type="hidden" name="action" value="reject_refund" /><input type="hidden" name="refund_uid" value="{{ r.refund_uid }}" /><button type="submit" class="copy-btn">Decline</button></form>
+                </div>
+                {% else %}—{% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}<p class="ws-muted">No refund requests in the queue.</p>{% endif %}
+    </div>
+    {% elif tab == 'support' and can('support.agent') %}
+    <div class="ws-card">
+      <h2>Support Queue</h2>
+      <div class="ws-table-wrap">
+        <table class="ws-table">
+          <thead><tr><th>ID</th><th>Customer</th><th>Subject</th><th>Priority</th><th>Status</th><th></th></tr></thead>
+          <tbody>
+            {% for t in tickets_list %}
+            <tr><td class="mono">{{ t.ticket_uid }}</td><td>{{ t.owner_name }}</td><td>{{ t.subject }}</td><td>{{ t.priority }}</td><td><span class="status-chip chip-purple">{{ t.status }}</span></td><td><a href="/support/{{ t.ticket_uid }}" class="btn btn-ghost btn-sm">Open</a></td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% elif tab == 'config' and is_admin %}
+    <div class="ws-card">
+      <h2>System Configuration</h2>
+      <div style="display:flex; flex-direction:column; gap:12px;">
+        {% for c in configs %}
+        <form method="post" action="/admin" class="btn-row" style="padding:12px; background:#07090E; border-radius:10px; border:1px solid rgba(255,255,255,0.08);">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+          <input type="hidden" name="action" value="update_config" />
+          <input type="hidden" name="cfg_key" value="{{ c.key }}" />
+          <span class="mono" style="min-width:250px; color:#F8FAFC;">{{ c.key }}</span>
+          <input name="cfg_value" type="text" class="ws-input" style="max-width:220px;" value="{{ c.value }}" />
+          <button type="submit" class="btn btn-primary btn-sm">Update</button>
+          <span class="ws-small">{{ c.updated_at }}</span>
+        </form>
+        {% endfor %}
+      </div>
+    </div>
+    {% elif tab == 'audit' and can('audit.read') %}
+    <div class="ws-card">
+      <h2>Audit Trail</h2>
+      <div class="ws-table-wrap">
+        <table class="ws-table">
+          <thead><tr><th>Time</th><th>Actor</th><th>Module</th><th>Event</th><th>Detail</th></tr></thead>
+          <tbody>
+            {% for l in logs %}
+            <tr><td class="ws-small">{{ l.created_at }}</td><td class="mono">{{ l.username or 'system' }}</td><td>{{ l.module }}</td><td class="mono">{{ l.event_type }}</td><td class="ws-muted">{{ l.detail }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% elif tab == 'controls' and is_admin %}
+    <div class="ws-card">
+      <h2>Internal Control Registry</h2>
+      <p class="ws-muted" style="margin-bottom:14px;">Maintainer-only mapping of application controls, references, and verification coverage. Never exposed on public pages.</p>
+      <div class="ws-table-wrap">
+        <table class="ws-table">
+          <thead><tr><th>ID</th><th>Feature</th><th>Control</th><th>Ref</th><th>Status</th><th>Verification</th></tr></thead>
+          <tbody>
+            {% for c in controls %}
+            <tr>
+              <td class="mono">{{ c.control_id }}</td>
+              <td><strong style="color:#F8FAFC;">{{ c.feature }}</strong><div class="ws-small">{{ c.requirement }}</div></td>
+              <td class="ws-muted">{{ c.control }}</td>
+              <td class="mono ws-small">{{ c.cwe }} / {{ c.owasp }}</td>
+              <td><span class="status-chip chip-ok">{{ c.status }}</span></td>
+              <td class="ws-small">{{ c.verification }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

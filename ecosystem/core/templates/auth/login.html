@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Sign In | HPVuln{% endblock %}
+{% block content %}
+<section class="auth-stage">
+  <div class="auth-box">
+    <span class="section-tag mono">Account Access</span>
+    <h1>Sign In</h1>
+    <p class="auth-sub">Access your marketplace orders, wallet, workspace tools, and API credentials.</p>
+    <form method="post" action="/login" class="ws-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+      <input type="hidden" name="next" value="{{ next_url }}" />
+      <div class="ws-field">
+        <label for="identifier">Email or Username</label>
+        <input id="identifier" name="identifier" type="text" required autocomplete="username" placeholder="you@company.com" />
+      </div>
+      <div class="ws-field">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" required autocomplete="current-password" placeholder="Enter your password" />
+      </div>
+      <button type="submit" class="btn btn-red" style="width:100%;">Sign In</button>
+    </form>
+    <div class="auth-links">
+      <a href="/otp-login">Sign in with one-time code</a>
+      <a href="/forgot-password">Forgot password?</a>
+      <a href="/register">Create account</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

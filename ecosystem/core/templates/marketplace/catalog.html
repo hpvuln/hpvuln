@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Hardware Marketplace | HPVuln{% endblock %}
+{% block content %}
+<section class="ws-head-compact">
+  <div class="container">
+    <div class="ws-head-row">
+      <div>
+        <span class="section-tag mono">Commerce Catalog</span>
+        <h1>Hardware Marketplace</h1>
+        <p>Workstations, storage vaults, networking gear, and accessories engineered for modern teams.</p>
+      </div>
+      <div class="btn-row">
+        {% if current_user %}
+        <a href="/wishlist" class="btn btn-ghost btn-sm">Wishlist ({{ wish_count }})</a>
+        <a href="/cart" class="btn btn-red btn-sm">Cart ({{ cart_count }})</a>
+        {% endif %}
+      </div>
+    </div>
+    <form method="get" action="/marketplace" class="btn-row" style="margin-top:20px;">
+      <input name="q" type="search" class="ws-input" style="max-width:340px;" value="{{ search_q }}" placeholder="Search products, SKU, or category..." />
+      <select name="category" class="ws-input" style="max-width:200px;">
+        <option value="">All Categories</option>
+        {% for c in categories %}
+        <option value="{{ c }}" {{ 'selected' if selected_cat|lower == c|lower else '' }}>{{ c }}</option>
+        {% endfor %}
+      </select>
+      <select name="sort" class="ws-input" style="max-width:190px;">
+        <option value="featured" {{ 'selected' if selected_sort == 'featured' else '' }}>Featured</option>
+        <option value="price_asc" {{ 'selected' if selected_sort == 'price_asc' else '' }}>Price: Low to High</option>
+        <option value="price_desc" {{ 'selected' if selected_sort == 'price_desc' else '' }}>Price: High to Low</option>
+        <option value="newest" {{ 'selected' if selected_sort == 'newest' else '' }}>Newest First</option>
+      </select>
+      <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+      {% if search_q or selected_cat %}<a href="/marketplace" class="btn btn-ghost btn-sm">Reset</a>{% endif %}
+    </form>
+  </div>
+</section>
+
+<section class="ws-section">
+  <div class="container">
+    {% if products %}
+    <div class="prod-grid">
+      {% for p in products %}
+      <article class="prod-card">
+        <a href="/product/{{ p.slug }}" class="prod-media">
+          <img src="/static/{{ p.image }}?v={{ asset_v }}" alt="{{ p.name }}" width="400" height="300" loading="lazy" />
+          {% if p.badge %}<span class="prod-badge">{{ p.badge }}</span>{% endif %}
+        </a>
+        <div class="prod-body">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="prod-cat">{{ p.category }}</span>
+            {% if p.review_count > 0 %}<span class="ws-small" style="color:#FBBF24;">★ {{ '%.1f'|format(p.avg_rating) }} ({{ p.review_count }})</span>{% endif %}
+          </div>
+          <a href="/product/{{ p.slug }}" class="prod-title">{{ p.name }}</a>
+          <p class="prod-desc">{{ p.description }}</p>
+          <div class="prod-foot">
+            <div>
+              <span class="prod-price">{{ p.price_cents | money }}</span>
+              <div class="ws-small">{{ 'In stock (' ~ p.stock ~ ')' if p.stock > 0 else 'Out of stock' }}</div>
+            </div>
+            <div class="btn-row">
+              {% if current_user %}
+              <form method="post" action="/wishlist/toggle/{{ p.id }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+                <input type="hidden" name="next" value="/marketplace" />
+                <button type="submit" class="copy-btn" title="Wishlist">{{ '♥' if p.id in wish_ids else '♡' }}</button>
+              </form>
+              {% endif %}
+              <a href="/product/{{ p.slug }}" class="btn btn-primary btn-sm">Details</a>
+            </div>
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="ws-card" style="text-align:center; padding:48px;">
+      <h2>No products match your filters</h2>
+      <p style="margin:8px 0 18px;">Try clearing the search query or selecting another category.</p>
+      <a href="/marketplace" class="btn btn-red">Show All Products</a>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

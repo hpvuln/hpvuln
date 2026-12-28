@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Wallet &amp; Statements | HPVuln{% endblock %}
+{% block content %}
+<section class="ws-head-compact">
+  <div class="container">
+    <div class="ws-head-row">
+      <div>
+        <span class="section-tag mono">Financial Hub</span>
+        <h1>Digital Wallet</h1>
+        <p>Current available balance: <strong style="color:#6EE7B7; font-size:1.15rem;">{{ current_user.wallet_cents | money }}</strong> &middot; Loyalty Points: <strong style="color:#C4B5FD;">{{ current_user.loyalty_points }} pts</strong></p>
+      </div>
+      <div class="btn-row">
+        <a href="/gift-cards" class="btn btn-ghost btn-sm">Gift Cards</a>
+        <a href="/loyalty" class="btn btn-ghost btn-sm">Convert Points</a>
+        <a href="/wallet/export" class="btn btn-primary btn-sm">Export CSV</a>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="ws-section">
+  <div class="container ws-split">
+    <div class="ws-card">
+      <h2>Transaction Statement</h2>
+      {% if txns %}
+      <div class="ws-table-wrap">
+        <table class="ws-table">
+          <thead><tr><th>Type</th><th>Amount</th><th>Balance</th><th>Reference</th><th>Note</th><th>Date</th></tr></thead>
+          <tbody>
+            {% for t in txns %}
+            <tr>
+              <td><span class="status-chip chip-purple">{{ t.txn_type|replace('_',' ') }}</span></td>
+              <td style="font-weight:600; color:{{ '#6EE7B7' if t.amount_cents >= 0 else '#FDA4AF' }};">{{ '+' if t.amount_cents >= 0 else '' }}{{ t.amount_cents | money }}</td>
+              <td>{{ t.balance_after_cents | money }}</td>
+              <td class="mono">{{ t.reference }}</td>
+              <td class="ws-muted">{{ t.note }}</td>
+              <td class="ws-small">{{ t.created_at }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="ws-muted">No wallet transactions yet. Add funds, redeem a gift card, or convert loyalty points.</p>
+      {% endif %}
+    </div>
+
+    <aside class="ws-card ws-card-elev">
+      <h2>Add Funds</h2>
+      <form method="post" action="/wallet/topup" class="ws-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <div class="ws-field"><label for="amount">Amount ($5 – $5,000)</label><input id="amount" name="amount" type="number" step="0.01" min="5" max="5000" value="100.00" required /></div>
+        <div class="ws-field">
+          <label for="method">Funding Source</label>
+          <select id="method" name="method">
+            <option value="card">Debit / Credit Card</option>
+            <option value="bank">Bank Transfer (NEFT/IMPS)</option>
+          </select>
+        </div>
+        <div class="ws-field"><label for="topup_card">Card Number (required for Card)</label><input id="topup_card" name="card_number" type="text" placeholder="4111 1111 1111 1111" /></div>
+        <button type="submit" class="btn btn-red" style="width:100%;">Deposit to Wallet</button>
+      </form>
+      <div class="auth-links"><a href="/payments">View full payment history &rarr;</a></div>
+    </aside>
+  </div>
+</section>
+{% endblock %}
