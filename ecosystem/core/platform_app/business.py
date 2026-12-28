@@ -247,9 +247,27 @@ def organization():
             return redirect(url_for("business.organization"))
 
     org = db.execute("SELECT * FROM organizations WHERE id = ?", (user["org_id"],)).fetchone() if user["org_id"] else None
-    members = db.execute("SELECT user_uid, full_name, email, role, email_verified, created_at FROM users WHERE org_id = ? ORDER BY id ASC", (user["org_id"],)).fetchall() if user["org_id"] else []
-    invites = db.execute("SELECT * FROM org_invitations WHERE org_id = ? ORDER BY id DESC LIMIT 20", (user["org_id"],)).fetchall() if user["org_id"] else []
-    return render_template("business/organization.html", org=org, members=members, invites=invites, role_labels=ROLE_LABELS, can_manage=has_permission(user["role"], "org.manage"))
+    can_manage = has_permission(user["role"], "org.manage")
+    if org and can_manage:
+        members = db.execute(
+            "SELECT user_uid, full_name, email, role, email_verified, created_at FROM users WHERE org_id = ? ORDER BY id ASC",
+            (user["org_id"],),
+        ).fetchall()
+        invites = db.execute(
+            "SELECT * FROM org_invitations WHERE org_id = ? ORDER BY id DESC LIMIT 20",
+            (user["org_id"],),
+        ).fetchall()
+    elif org:
+        # Non-managers inside an org only see their own profile row (no peer/staff email disclosure)
+        members = db.execute(
+            "SELECT user_uid, full_name, email, role, email_verified, created_at FROM users WHERE id = ?",
+            (user["id"],),
+        ).fetchall()
+        invites = []
+    else:
+        members = []
+        invites = []
+    return render_template("business/organization.html", org=org, members=members, invites=invites, role_labels=ROLE_LABELS, can_manage=can_manage)
 
 
 @bp.route("/crm", methods=["GET", "POST"])

@@ -11,7 +11,7 @@ def _require_any_staff(user):
         return False
     return any(
         has_permission(user["role"], p)
-        for p in ("admin.access", "finance.manage", "support.agent", "reviews.moderate", "org.manage")
+        for p in ("admin.access", "finance.manage", "support.agent", "reviews.moderate")
     )
 
 
@@ -147,7 +147,7 @@ def dashboard():
     products_list = db.execute("SELECT p.*, s.store_name FROM products p LEFT JOIN sellers s ON s.id = p.seller_id ORDER BY (CASE WHEN p.approval_status='pending' THEN 0 ELSE 1 END), p.id DESC").fetchall() if has_permission(user["role"], "catalog.moderate") else []
     reviews_list = db.execute("SELECT r.*, p.name AS product_name, u.full_name FROM reviews r JOIN products p ON p.id = r.product_id JOIN users u ON u.id = r.user_id ORDER BY r.id DESC LIMIT 30").fetchall() if has_permission(user["role"], "reviews.moderate") else []
     refunds_list = db.execute("SELECT r.*, o.order_uid, u.full_name FROM refunds r JOIN orders o ON o.id = r.order_id JOIN users u ON u.id = r.user_id ORDER BY (CASE WHEN r.status='pending' THEN 0 ELSE 1 END), r.id DESC").fetchall() if has_permission(user["role"], "finance.manage") else []
-    orgs_list = db.execute("SELECT * FROM organizations ORDER BY id ASC").fetchall()
+    orgs_list = db.execute("SELECT * FROM organizations ORDER BY id ASC").fetchall() if is_admin else []
     tickets_list = db.execute("SELECT t.*, u.full_name AS owner_name FROM support_tickets t JOIN users u ON u.id = t.user_id ORDER BY t.id DESC LIMIT 30").fetchall() if has_permission(user["role"], "support.agent") else []
     configs = db.execute("SELECT * FROM system_config ORDER BY key ASC").fetchall() if is_admin else []
     controls = db.execute("SELECT * FROM control_registry ORDER BY control_id ASC").fetchall() if is_admin else []

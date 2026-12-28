@@ -11,7 +11,7 @@
 <section class="ws-section">
   <div class="container ws-grid-2">
     <div class="ws-card">
-      <h2>Team Members ({{ members|length }})</h2>
+      <h2>{% if can_manage and org %}Team Members ({{ members|length }}){% elif org %}My Membership{% else %}Personal Account{% endif %}</h2>
       {% if members %}
       <div class="ws-table-wrap">
         <table class="ws-table">
@@ -28,7 +28,7 @@
         </table>
       </div>
       {% else %}
-      <p class="ws-muted">No organization linked yet.</p>
+      <p class="ws-muted">Your account is currently a personal user workspace. Create your own organization to invite teammates and isolate CRM &amp; ERP records.</p>
       {% endif %}
     </div>
 

@@ -732,7 +732,7 @@ def init_db() -> None:
                 """,
                 (
                     new_uid("usr"), uname, email_l, "+919000000001", fname,
-                    generate_password_hash(pw), role, org_id,
+                    generate_password_hash(pw), role, None if role in ("customer", "premium_customer") else org_id,
                     50000 if role == "premium_customer" else 0,
                     1200 if role == "premium_customer" else 0,
                     now,
@@ -900,6 +900,14 @@ def init_db() -> None:
         db.executemany(
             "INSERT INTO control_registry (control_id, feature, requirement, control, cwe, owasp, status, verification) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
             controls,
+        )
+
+    # Detach self-registered customer/premium_customer accounts from the seeded demo org
+    default_org = db.execute("SELECT id FROM organizations WHERE name = 'Northstar Systems Pvt. Ltd.' LIMIT 1").fetchone()
+    if default_org:
+        db.execute(
+            "UPDATE users SET org_id = NULL WHERE org_id = ? AND role IN ('customer', 'premium_customer')",
+            (default_org["id"],),
         )
 
     db.commit()

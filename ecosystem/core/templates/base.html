@@ -95,7 +95,7 @@
 
         <li><a href="/developers" class="{{ 'active' if request.path.startswith('/developer') else '' }}">Developers</a></li>
         <li><a href="/support" class="{{ 'active' if request.path.startswith('/support') else '' }}">Support</a></li>
-        {% if can('admin.access') or can('finance.manage') or can('support.agent') or can('reviews.moderate') or can('org.manage') %}
+        {% if can('admin.access') or can('finance.manage') or can('support.agent') or can('reviews.moderate') %}
         <li><a href="/admin" class="{{ 'active' if request.path.startswith('/admin') else '' }}">Admin</a></li>
         {% endif %}
         <li class="nav-mobile-only"><a href="/cart">Cart ({{ cart_count }})</a></li>

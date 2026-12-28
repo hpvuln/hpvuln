@@ -85,16 +85,15 @@ def register():
             flash("An account with that email or username already exists.", "error")
             return _render_auth("auth/register.html")
 
-        org = db.execute("SELECT id FROM organizations ORDER BY id ASC LIMIT 1").fetchone()
         uid = new_uid("usr")
         cur = db.execute(
             """
             INSERT INTO users (
                 user_uid, username, email, phone, full_name, password_hash, role, org_id,
                 wallet_cents, loyalty_points, is_active, is_suspended, created_at
-            ) VALUES (?, ?, ?, ?, ?, ?, 'customer', ?, 0, 100, 1, 0, ?)
+            ) VALUES (?, ?, ?, ?, ?, ?, 'customer', NULL, 0, 100, 1, 0, ?)
             """,
-            (uid, username, email, phone or None, full_name, generate_password_hash(password), org["id"] if org else None, utc_now()),
+            (uid, username, email, phone or None, full_name, generate_password_hash(password), utc_now()),
         )
         new_id = cur.lastrowid
         db.execute("INSERT OR IGNORE INTO notification_prefs (user_id) VALUES (?)", (new_id,))
