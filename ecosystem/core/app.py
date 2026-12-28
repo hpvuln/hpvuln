@@ -374,15 +374,30 @@ def og_image():
 
 @app.before_request
 def handle_subdomains():
-    host = request.headers.get('Host', '')
+    if request.path in (
+        '/health', '/robots.txt', '/sitemap.xml', '/manifest.webmanifest',
+        '/favicon.ico', '/apple-touch-icon.png', '/icon-192.png', '/icon-512.png', '/og-image.png',
+    ) or request.path.startswith('/static/'):
+        return
 
-    # Allow localhost, 127.0.0.1, or core without subdomain interference
-    # If the user accesses http://localhost or http://127.0.0.1, the host doesn't have a subdomain.
-    if host.startswith('localhost') or host.startswith('127.0.0.1') or host.startswith('core') or host.count('.') == 0 or host[0].isdigit():
+    host = request.headers.get('Host', '')
+    host_only = host.split(':')[0].strip().lower()
+
+    # Allow localhost, 127.0.0.1, core, bare/IP hosts, Render service hosts, and main hpvuln.in portal
+    if (
+        not host_only
+        or host_only.startswith('localhost')
+        or host_only.startswith('127.0.0.1')
+        or host_only.startswith('core')
+        or host_only.count('.') == 0
+        or host_only[0].isdigit()
+        or host_only.endswith('.onrender.com')
+        or host_only in ('hpvuln.in', 'www.hpvuln.in')
+    ):
         return
 
     # If the request comes with a subdomain (e.g., dev.localhost, staging.hpvuln.local)
-    parts = host.split('.')
+    parts = host_only.split('.')
     if len(parts) > 1:
         subdomain = parts[0].lower()
 
