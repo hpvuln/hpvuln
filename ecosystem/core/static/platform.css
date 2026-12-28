@@ -1,8 +1,16 @@
 /* ============================================================================
-   HPVuln Unified Enterprise Platform — Module Component Stylesheet
+   HP-Enterprise Unified Platform — Module Component Stylesheet
    Loaded AFTER hpvuln-base.css and BEFORE hp-theme.css?v=...
    Matches exact Surgical Crimson x Purple obsidian palette & WCAG AAA text.
    ============================================================================ */
+
+.logo-text-ent {
+  font-size: 1.08rem;
+  white-space: nowrap;
+}
+@media (max-width: 480px) {
+  .logo-text-ent { font-size: 0.96rem; }
+}
 
 /* ── Navbar Dropdowns & Badges ────────────────────────────────────────────── */
 .nav-dd {

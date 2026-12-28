@@ -152,7 +152,7 @@ def wallet_export():
     return Response(
         buf.getvalue(),
         mimetype="text/csv",
-        headers={"Content-Disposition": 'attachment; filename="hpvuln-wallet-statement.csv"'},
+        headers={"Content-Disposition": 'attachment; filename="hp-enterprise-wallet-statement.csv"'},
     )
 
 

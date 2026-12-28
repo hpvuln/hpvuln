@@ -15,7 +15,7 @@ DATABASE_PATH = os.environ.get("DATABASE_PATH", os.path.join(DATA_DIR, "hpvuln_p
 UPLOAD_DIR = os.environ.get("UPLOAD_DIR", os.path.join(DATA_DIR, "platform_uploads"))
 os.makedirs(UPLOAD_DIR, exist_ok=True)
 
-ASSET_VERSION = "20261228d"
+ASSET_VERSION = "20261228e"
 CANONICAL_ORIGIN = os.environ.get("CANONICAL_ORIGIN", "https://hpvuln.in").rstrip("/")
 TAX_RATE = 0.18
 DEFAULT_COMMISSION_RATE = 0.10

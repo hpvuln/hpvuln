@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>{% block title %}HPVuln — Unified Enterprise Commerce, Cloud &amp; Operations Platform{% endblock %}</title>
-  <meta name="description" content="{% block description %}A unified enterprise platform combining hardware marketplace, digital wallet, subscriptions, CRM, ERP, document management, support, AI assistant, and developer APIs.{% endblock %}" />
-  <meta name="keywords" content="HPVuln, Enterprise Cloud, Digital Commerce, Subscriptions, Wallet, CRM, ERP, Developer API, GraphQL" />
-  <meta name="author" content="HPVuln Technologies" />
+  <title>{% block title %}HP-Enterprise — Unified Enterprise Cloud &amp; Operations Platform{% endblock %}</title>
+  <meta name="description" content="{% block description %}HP-Enterprise unifies corporate procurement, wallet and billing, CRM, ERP, seller networks, document management, support operations, AI workspace intelligence, and cloud APIs in one platform.{% endblock %}" />
+  <meta name="keywords" content="HP-Enterprise, Enterprise Cloud, Corporate Procurement, Subscriptions, Wallet, CRM, ERP, Document Vault, Developer API" />
+  <meta name="author" content="HP-Enterprise" />
   <meta name="robots" content="{% block robots %}index,follow,max-image-preview:large,max-snippet:-1{% endblock %}" />
   <meta name="theme-color" content="#030406" />
   <meta name="color-scheme" content="dark" />
   <meta name="format-detection" content="telephone=no" />
-  <meta name="application-name" content="HPVuln" />
+  <meta name="application-name" content="HP-Enterprise" />
   <link rel="canonical" href="{{ canonical_url }}" />
 
   <link rel="icon" href="/favicon.ico" sizes="any" />
@@ -20,11 +20,11 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
   <link rel="manifest" href="/manifest.webmanifest" />
 
-  <meta property="og:site_name" content="HPVuln" />
+  <meta property="og:site_name" content="HP-Enterprise" />
   <meta property="og:locale" content="en_IN" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="{% block og_title %}HPVuln — Unified Enterprise Commerce &amp; Cloud Platform{% endblock %}" />
-  <meta property="og:description" content="{% block og_description %}Hardware marketplace, wallet, subscriptions, seller portal, CRM, ERP, documents, support, and REST/GraphQL APIs in one connected platform.{% endblock %}" />
+  <meta property="og:title" content="{% block og_title %}HP-Enterprise — Unified Enterprise Cloud &amp; Operations Platform{% endblock %}" />
+  <meta property="og:description" content="{% block og_description %}One connected enterprise platform for commerce operations, finance, CRM, ERP, partner networks, documents, support, and APIs.{% endblock %}" />
   <meta property="og:url" content="{{ canonical_url }}" />
   <meta property="og:image" content="{{ og_image_url }}" />
   <meta property="og:image:width" content="1200" />
@@ -47,19 +47,20 @@
 <body>
   <nav class="navbar" id="navbar" aria-label="Primary Navigation">
     <div class="nav-inner container">
-      <a href="/" class="logo" aria-label="HPVuln Home">
+      <a href="/" class="logo" aria-label="HP-Enterprise Home">
         <div class="logo-img-wrap">
           <picture>
             <source srcset="/static/logo_new.webp?v={{ asset_v }}" type="image/webp" />
-            <img src="/static/logo_new.png?v={{ asset_v }}" alt="HPVuln" class="logo-img" width="32" height="32" decoding="async" fetchpriority="high" />
+            <img src="/static/logo_new.png?v={{ asset_v }}" alt="HP-Enterprise" class="logo-img" width="32" height="32" decoding="async" fetchpriority="high" />
           </picture>
         </div>
-        <span class="logo-text">HP<span class="accent">Vuln</span></span>
+        <span class="logo-text logo-text-ent">HP-<span class="accent">Enterprise</span></span>
       </a>
 
       <ul class="nav-links" id="navLinks">
         <li><a href="/" class="{{ 'active' if request.path == '/' else '' }}">Home</a></li>
 
+        {% if current_user %}
         <li class="nav-dd">
           <button type="button" class="nav-dd-btn {{ 'active' if request.path.startswith(('/marketplace','/product','/wishlist','/cart','/orders','/subscriptions','/wallet','/gift-cards','/loyalty')) else '' }}" data-dd-trigger aria-expanded="false">
             Commerce
@@ -94,17 +95,19 @@
 
         <li><a href="/developers" class="{{ 'active' if request.path.startswith('/developer') else '' }}">Developers</a></li>
         <li><a href="/support" class="{{ 'active' if request.path.startswith('/support') else '' }}">Support</a></li>
-        {% if current_user and (can('admin.access') or can('finance.manage') or can('support.agent') or can('reviews.moderate') or can('org.manage')) %}
+        {% if can('admin.access') or can('finance.manage') or can('support.agent') or can('reviews.moderate') or can('org.manage') %}
         <li><a href="/admin" class="{{ 'active' if request.path.startswith('/admin') else '' }}">Admin</a></li>
         {% endif %}
-
-        {% if current_user %}
         <li class="nav-mobile-only"><a href="/cart">Cart ({{ cart_count }})</a></li>
         <li class="nav-mobile-only"><a href="/notifications">Notifications ({{ unread_notifs }})</a></li>
         <li class="nav-mobile-only"><a href="/account">Account</a></li>
         {% else %}
+        <li><a href="/#about">About</a></li>
+        <li><a href="/#services">Services</a></li>
+        <li><a href="/#solutions">Solutions</a></li>
+        <li><a href="/support" class="{{ 'active' if request.path.startswith('/support') else '' }}">Support</a></li>
         <li class="nav-mobile-only"><a href="/login">Sign In</a></li>
-        <li class="nav-mobile-only"><a href="/register">Create Account</a></li>
+        <li class="nav-mobile-only"><a href="/register">Get Started</a></li>
         {% endif %}
       </ul>
 
@@ -152,65 +155,65 @@
     <div class="container">
       <div class="footer-grid">
         <div class="footer-brand">
-          <a href="/" class="logo" aria-label="HPVuln Home">
+          <a href="/" class="logo" aria-label="HP-Enterprise Home">
             <div class="logo-img-wrap">
               <picture>
                 <source srcset="/static/logo_new.webp?v={{ asset_v }}" type="image/webp" />
-                <img src="/static/logo_new.png?v={{ asset_v }}" alt="HPVuln" class="logo-img" width="30" height="30" decoding="async" />
+                <img src="/static/logo_new.png?v={{ asset_v }}" alt="HP-Enterprise" class="logo-img" width="30" height="30" decoding="async" />
               </picture>
             </div>
-            <span class="logo-text">HP<span class="accent">Vuln</span></span>
+            <span class="logo-text logo-text-ent">HP-<span class="accent">Enterprise</span></span>
           </a>
-          <p>A unified enterprise technology platform combining digital commerce, wallet finance, subscriptions, CRM, ERP, document management, support, and cloud APIs.</p>
+          <p>Integrated enterprise cloud software unifying procurement, digital billing, CRM, ERP, partner operations, document governance, and customer support.</p>
         </div>
 
         <div class="footer-col">
-          <h4>Commerce</h4>
+          <h4>Company</h4>
           <ul>
-            <li><a href="/marketplace">Marketplace</a></li>
-            <li><a href="/subscriptions">Plans &amp; Pricing</a></li>
-            <li><a href="/wallet">Wallet &amp; Credits</a></li>
-            <li><a href="/gift-cards">Gift Cards</a></li>
+            <li><a href="/">Overview</a></li>
+            <li><a href="/#about">About Us</a></li>
+            <li><a href="/#services">Services</a></li>
+            <li><a href="/#solutions">Solutions</a></li>
           </ul>
         </div>
 
         <div class="footer-col">
-          <h4>Workspace</h4>
+          <h4>Platform Suites</h4>
           <ul>
-            <li><a href="/dashboard">Overview Hub</a></li>
-            <li><a href="/seller">Seller Studio</a></li>
-            <li><a href="/crm">CRM Pipeline</a></li>
-            <li><a href="/erp">ERP &amp; Vendors</a></li>
+            <li><a href="/login?next=/marketplace">Procurement Portal</a></li>
+            <li><a href="/login?next=/wallet">Finance &amp; Wallet</a></li>
+            <li><a href="/login?next=/crm">CRM &amp; ERP</a></li>
+            <li><a href="/login?next=/documents">Document Vault</a></li>
           </ul>
         </div>
 
         <div class="footer-col">
-          <h4>Operations</h4>
+          <h4>Portal Access</h4>
           <ul>
-            <li><a href="/documents">Document Vault</a></li>
-            <li><a href="/logistics">Logistics Tracking</a></li>
-            <li><a href="/assistant">AI Assistant</a></li>
+            <li><a href="/login">Sign In</a></li>
+            <li><a href="/register">Create Account</a></li>
+            <li><a href="/subscriptions">Plans &amp; Licensing</a></li>
             <li><a href="/support">Support Center</a></li>
           </ul>
         </div>
 
         <div class="footer-col">
-          <h4>Developers</h4>
+          <h4>Contact</h4>
           <ul>
-            <li><a href="/developers">API Console</a></li>
-            <li><a href="/api/v1/openapi.json">OpenAPI 3.1 Spec</a></li>
+            <li><a href="/developers">Developer Docs</a></li>
+            <li><a href="/api/v1/openapi.json">API Reference</a></li>
             <li><a href="/sitemap.xml">Sitemap</a></li>
-            <li><a href="mailto:support@hpvuln.in">support@hpvuln.in</a></li>
+            <li><a href="mailto:support@hp-enterprise.in">support@hp-enterprise.in</a></li>
           </ul>
         </div>
       </div>
 
       <div class="footer-bottom">
-        <span class="mono">&copy; 2026 HPVuln Technologies. All rights reserved.</span>
+        <span class="mono">&copy; 2026 HP-Enterprise. All rights reserved.</span>
         <span class="mono">
-          <a href="/marketplace">Store</a> &middot;
-          <a href="/subscriptions">Pricing</a> &middot;
-          <a href="/developers">Developers</a> &middot;
+          <a href="/#about">About</a> &middot;
+          <a href="/#services">Services</a> &middot;
+          <a href="/#solutions">Solutions</a> &middot;
           <a href="/support">Support</a>
         </span>
       </div>

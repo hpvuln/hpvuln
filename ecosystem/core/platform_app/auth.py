@@ -98,7 +98,7 @@ def register():
         )
         new_id = cur.lastrowid
         db.execute("INSERT OR IGNORE INTO notification_prefs (user_id) VALUES (?)", (new_id,))
-        notify(db, new_id, "account", "Welcome to HPVuln", "Your account is active with 100 welcome loyalty points. Complete verification and profile setup to unlock all workflows.", "/account")
+        notify(db, new_id, "account", "Welcome to HP-Enterprise", "Your account is active with 100 welcome loyalty points. Complete verification and profile setup to unlock all workflows.", "/account")
         audit(db, new_id, "user_registered", "auth", f"Registered {uid}")
         user_row = db.execute("SELECT * FROM users WHERE id = ?", (new_id,)).fetchone()
         create_user_session(db, user_row)

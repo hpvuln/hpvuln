@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Invoice {{ order.order_uid }} | HPVuln{% endblock %}
+{% block title %}Invoice {{ order.order_uid }} | HP-Enterprise{% endblock %}
 {% block robots %}noindex,nofollow{% endblock %}
 {% block content %}
 <section class="ws-section" style="padding-top:110px;">
@@ -12,7 +12,7 @@
       <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:16px; padding-bottom:22px; border-bottom:1px solid rgba(255,255,255,0.12);">
         <div>
           <h1 style="font-size:1.8rem; color:#F8FAFC;">TAX INVOICE</h1>
-          <div class="mono ws-muted" style="margin-top:4px;">HPVuln Technologies &middot; hpvuln.in</div>
+          <div class="mono ws-muted" style="margin-top:4px;">HP-Enterprise &middot; Enterprise Billing Desk</div>
         </div>
         <div style="text-align:right;">
           <div class="mono" style="color:#F8FAFC; font-weight:700;">{{ order.order_uid }}</div>

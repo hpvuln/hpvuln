@@ -70,7 +70,7 @@ def developers():
 
 @bp.route("/api/v1/health")
 def api_health():
-    return jsonify({"status": "ok", "version": "1.0.0", "service": "hpvuln-unified-core"})
+    return jsonify({"status": "ok", "version": "1.0.0", "service": "hp-enterprise-core"})
 
 
 @bp.route("/api/v1/products")
@@ -222,9 +222,9 @@ def openapi_spec():
     spec = {
         "openapi": "3.1.0",
         "info": {
-            "title": "HPVuln Unified Enterprise API",
+            "title": "HP-Enterprise Unified API",
             "version": "1.0.0",
-            "description": "REST API for HPVuln marketplace, orders, wallet, subscriptions, CRM, ERP, support, and account operations.",
+            "description": "REST API for HP-Enterprise marketplace, orders, wallet, subscriptions, CRM, ERP, support, and account operations.",
         },
         "servers": [{"url": CANONICAL_ORIGIN}],
         "components": {

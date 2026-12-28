@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}HPVuln — Unified Enterprise Commerce, Workspace &amp; Cloud Platform{% endblock %}
+{% block title %}HP-Enterprise — Unified Enterprise Cloud &amp; Operations Platform{% endblock %}
 {% block head_extra %}
 <script type="application/ld+json">{{ json_ld | safe }}</script>
 {% endblock %}
@@ -11,238 +11,311 @@
       <div class="dual-pill reveal">
         <span class="dual-pill-item vuln-pill-crimson"><span class="dot-red"></span>Enterprise Cloud</span>
         <span class="dual-pill-sep">&times;</span>
-        <span class="dual-pill-item vuln-pill-purple"><span class="dot-purple"></span>Unified Platform</span>
+        <span class="dual-pill-item vuln-pill-purple"><span class="dot-purple"></span>Business Operations</span>
       </div>
 
       <h1 class="hero-cmd-title reveal">
-        <span class="break-line hp-grad-red">One Platform.</span><br />
-        <span class="break-line hp-grad-purple">Every Business Flow.</span>
+        <span class="break-line hp-grad-red">HP-Enterprise.</span><br />
+        <span class="break-line hp-grad-purple">Powering Modern Business.</span>
       </h1>
 
       <p class="hero-cmd-sub reveal">
-        <strong>HPVuln</strong> connects <strong>enterprise commerce</strong>, <strong>wallet &amp; billing</strong>,
-        <strong>CRM &amp; ERP</strong>, <strong>document workflows</strong>, <strong>AI assistance</strong>, and
-        <strong>REST / GraphQL APIs</strong> inside one cohesive platform engineered for modern teams.
+        <strong>HP-Enterprise</strong> is an all-in-one corporate operating platform bringing together
+        <strong>enterprise procurement</strong>, <strong>billing &amp; wallet management</strong>,
+        <strong>CRM &amp; ERP</strong>, <strong>document workflows</strong>, and <strong>dedicated support</strong>
+        behind one unified workspace.
       </p>
 
-      <div class="hero-pillars reveal" aria-label="Platform capabilities">
+      <div class="hero-pillars reveal" aria-label="Core platform pillars">
         <div class="hero-pillar hero-pillar-red">
-          <strong>Marketplace &amp; Orders</strong>
-          <span>Catalog variations, reviews, coupons, payments, tracking &amp; invoices</span>
+          <strong>Unified Operations</strong>
+          <span>Procurement, inventory, vendor onboarding, and fulfillment managed in one place</span>
         </div>
         <div class="hero-pillar hero-pillar-purple">
-          <strong>Business Operations</strong>
-          <span>Seller studio, organizations, CRM pipeline, ERP procurement &amp; vaults</span>
+          <strong>Financial Clarity</strong>
+          <span>Corporate wallets, recurring licensing, gift credits, refunds, and tax invoices</span>
         </div>
         <div class="hero-pillar hero-pillar-blue">
-          <strong>APIs &amp; AI Assistant</strong>
-          <span>Scoped API keys, OpenAPI 3.1, GraphQL gateway &amp; workspace RAG</span>
+          <strong>Connected Teams</strong>
+          <span>Role-based workspaces, document sharing, ticket desk, AI assistant, and cloud APIs</span>
         </div>
       </div>
 
       <div class="hero-cmd-ctas reveal">
-        <a href="/marketplace" class="btn btn-red btn-lg">
-          Explore Marketplace
+        {% if current_user %}
+        <a href="/dashboard" class="btn btn-red btn-lg">
+          Open Workspace
           <svg class="hp-svg hp-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
         </a>
-        <a href="/register" class="btn btn-ghost btn-lg">Create Free Account</a>
-        <a href="/developers" class="btn btn-primary btn-lg">Developer Portal</a>
+        <a href="/marketplace" class="btn btn-ghost btn-lg">Open Marketplace</a>
+        {% else %}
+        <a href="/login" class="btn btn-red btn-lg">
+          Sign In to Portal
+          <svg class="hp-svg hp-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </a>
+        <a href="/register" class="btn btn-ghost btn-lg">Create Enterprise Account</a>
+        <a href="#services" class="btn btn-primary btn-lg">Explore Services</a>
+        {% endif %}
       </div>
     </div>
 
-    <!-- Unified Service Command Deck -->
+    <!-- HP-Enterprise Service Architecture Deck -->
     <div class="cmd-deck reveal" id="platform-deck">
       <div class="cmd-topbar">
         <div class="cmd-top-left">
           <div class="cmd-dots" aria-hidden="true"><span></span><span></span><span></span></div>
-          <span class="cmd-title">hpvuln.in &mdash; Unified Enterprise Hub</span>
+          <span class="cmd-title">HP-Enterprise &mdash; Service Suite Overview</span>
         </div>
         <div class="cmd-top-right">
-          <span class="cmd-status">All Modules Connected</span>
-          <span class="cmd-meta">Single Shared Backend</span>
+          <span class="cmd-status">Cloud Operations Active</span>
+          <span class="cmd-meta">Sign In for Workspace Access</span>
         </div>
       </div>
 
       <div class="cmd-body">
-        <aside class="cmd-pane cmd-pane-red" aria-label="Commerce applications">
+        <aside class="cmd-pane cmd-pane-red" aria-label="Core business suites">
           <div class="cmd-pane-head">
-            <span class="cmd-pane-label">Commerce</span>
-            <span class="cmd-tag cmd-tag-red">Live</span>
+            <span class="cmd-pane-label">Business Suites</span>
+            <span class="cmd-tag cmd-tag-red">Core</span>
           </div>
           <div class="cmd-list">
-            <a class="cmd-row" href="/marketplace"><span>Hardware Store</span><span>{{ product_count }}</span></a>
-            <a class="cmd-row" href="/subscriptions"><span>Subscriptions</span><span>4 Plans</span></a>
-            <a class="cmd-row" href="/wallet"><span>Wallet &amp; Credits</span><span>Open</span></a>
-            <a class="cmd-row" href="/gift-cards"><span>Gift Cards</span><span>Open</span></a>
-            <a class="cmd-row" href="/loyalty"><span>Loyalty Rewards</span><span>Open</span></a>
+            <div class="cmd-row"><span>Procurement &amp; Store</span><span>Member</span></div>
+            <div class="cmd-row"><span>Wallet &amp; Billing</span><span>Member</span></div>
+            <div class="cmd-row"><span>Subscriptions</span><span>4 Tiers</span></div>
+            <div class="cmd-row"><span>Partner Sellers</span><span>Active</span></div>
+            <div class="cmd-row"><span>Logistics &amp; Tracking</span><span>Live</span></div>
           </div>
           <div class="cmd-metric">
-            <strong>10</strong>
-            <span>Account Role Tiers</span>
+            <strong>99.95%</strong>
+            <span>Target Availability</span>
           </div>
         </aside>
 
         <div class="cmd-matrix">
           <div class="cmd-matrix-head">
-            <span class="mono" style="color:#F8FAFC;">01 &middot; Connected Workflows</span>
-            <span class="mono" style="color:#B8C5D8;">One Unified App</span>
+            <span class="mono" style="color:#F8FAFC;">01 &middot; Inside the Platform</span>
+            <span class="mono" style="color:#B8C5D8;">Unlocked After Sign In</span>
           </div>
           <div class="cmd-matrix-grid">
-            <a class="cmd-target-tile" href="/marketplace">
-              <div class="cmd-target-top"><span class="cmd-target-name">Store &amp; Checkout</span><span class="cmd-target-port">Shop</span></div>
-              <span class="cmd-target-desc">Variants, ratings, wishlist, coupons, card/UPI/wallet checkout &amp; invoices.</span>
-            </a>
-            <a class="cmd-target-tile" href="/subscriptions">
-              <div class="cmd-target-top"><span class="cmd-target-name">Plans &amp; Trials</span><span class="cmd-target-port">Billing</span></div>
-              <span class="cmd-target-desc">Monthly or annual billing, upgrades, auto-renew, and member discounts.</span>
-            </a>
-            <a class="cmd-target-tile" href="/seller">
-              <div class="cmd-target-top"><span class="cmd-target-name">Seller Studio</span><span class="cmd-target-port">Vendors</span></div>
-              <span class="cmd-target-desc">Vendor onboarding, product publishing, commissions, and payout ledger.</span>
-            </a>
-            <a class="cmd-target-tile" href="/crm">
-              <div class="cmd-target-top"><span class="cmd-target-name">CRM &amp; ERP</span><span class="cmd-target-port">Ops</span></div>
-              <span class="cmd-target-desc">Lead pipelines, vendor catalogs, purchase order approvals, and restocking.</span>
-            </a>
-            <a class="cmd-target-tile" href="/documents">
-              <div class="cmd-target-top"><span class="cmd-target-name">Documents &amp; Support</span><span class="cmd-target-port">Vault</span></div>
-              <span class="cmd-target-desc">File sharing, CSV import/export, ticket escalation, and internal agent notes.</span>
-            </a>
-            <a class="cmd-target-tile" href="/assistant">
-              <div class="cmd-target-top"><span class="cmd-target-name">AI Assistant &amp; APIs</span><span class="cmd-target-port">API</span></div>
-              <span class="cmd-target-desc">Context-aware workspace search, REST v1 endpoints, and GraphQL gateway.</span>
-            </a>
+            <div class="cmd-target-tile">
+              <div class="cmd-target-top"><span class="cmd-target-name">Enterprise Marketplace</span><span class="cmd-target-port">Commerce</span></div>
+              <span class="cmd-target-desc">Hardware procurement, variations, reviews, approvals, coupons, and automated invoicing.</span>
+            </div>
+            <div class="cmd-target-tile">
+              <div class="cmd-target-top"><span class="cmd-target-name">Finance &amp; Licensing</span><span class="cmd-target-port">Billing</span></div>
+              <span class="cmd-target-desc">Digital wallets, annual or monthly plans, gift vouchers, loyalty credits, and reconciliation.</span>
+            </div>
+            <div class="cmd-target-tile">
+              <div class="cmd-target-top"><span class="cmd-target-name">CRM &amp; Sales Pipeline</span><span class="cmd-target-port">Growth</span></div>
+              <span class="cmd-target-desc">Track enterprise accounts, contacts, deal stages, and forecast exports in real time.</span>
+            </div>
+            <div class="cmd-target-tile">
+              <div class="cmd-target-top"><span class="cmd-target-name">ERP &amp; Supply Chain</span><span class="cmd-target-port">Ops</span></div>
+              <span class="cmd-target-desc">Vendor onboarding, purchase order approvals, receiving logs, and inventory replenishment.</span>
+            </div>
+            <div class="cmd-target-tile">
+              <div class="cmd-target-top"><span class="cmd-target-name">Documents &amp; Support</span><span class="cmd-target-port">Service</span></div>
+              <span class="cmd-target-desc">Controlled document vaults, share links, CSV tools, ticket escalations, and SLA feedback.</span>
+            </div>
+            <div class="cmd-target-tile">
+              <div class="cmd-target-top"><span class="cmd-target-name">AI Assistant &amp; APIs</span><span class="cmd-target-port">Cloud</span></div>
+              <span class="cmd-target-desc">Contextual workspace Q&amp;A, REST v1 services, GraphQL gateway, and OpenAPI specifications.</span>
+            </div>
           </div>
           <div class="cmd-console-bar">
-            <span><strong>REST v1 / GraphQL / OpenAPI 3.1</strong> &mdash; shared enterprise data layer</span>
-            <span style="color:#FB7185;">hpvuln.in</span>
+            <span><strong>Single Sign-In &middot; Unified Data Layer</strong> &mdash; every department stays in sync</span>
+            <span style="color:#FB7185;">HP-Enterprise</span>
           </div>
         </div>
 
-        <aside class="cmd-pane cmd-pane-purple" aria-label="Workspace operations">
+        <aside class="cmd-pane cmd-pane-purple" aria-label="Enterprise governance">
           <div class="cmd-pane-head">
-            <span class="cmd-pane-label">Workspace</span>
-            <span class="cmd-tag cmd-tag-purple">Active</span>
+            <span class="cmd-pane-label">Governance</span>
+            <span class="cmd-tag cmd-tag-purple">Enterprise</span>
           </div>
           <div class="cmd-list">
-            <a class="cmd-row" href="/dashboard"><span>Overview Hub</span><span>Live</span></a>
-            <a class="cmd-row" href="/organization"><span>Organizations</span><span>Live</span></a>
-            <a class="cmd-row" href="/logistics"><span>Logistics</span><span>Live</span></a>
-            <a class="cmd-row" href="/developers"><span>Developer API</span><span>v1</span></a>
-            <a class="cmd-row" href="/support"><span>Help Center</span><span>24/7</span></a>
+            <div class="cmd-row"><span>Role-Based Access</span><span>10 Tiers</span></div>
+            <div class="cmd-row"><span>MFA Verification</span><span>TOTP</span></div>
+            <div class="cmd-row"><span>Audit Trail</span><span>Enabled</span></div>
+            <div class="cmd-row"><span>REST &amp; GraphQL</span><span>v1</span></div>
+            <div class="cmd-row"><span>Support Desk</span><span>24/7</span></div>
           </div>
           <div class="cmd-metric">
-            <strong>33</strong>
-            <span>Relational Data Entities</span>
+            <strong>7</strong>
+            <span>Integrated Cloud Suites</span>
           </div>
         </aside>
       </div>
 
       <div class="cmd-foot">
         <div class="cmd-sectors">
-          <span>Digital Commerce</span>
-          <span>Wallet Finance</span>
-          <span>CRM &amp; ERP</span>
-          <span>Document Vault</span>
-          <span>Developer APIs</span>
+          <span>Enterprise IT</span>
+          <span>Procurement</span>
+          <span>Corporate Finance</span>
+          <span>Supply Chain</span>
+          <span>Customer Operations</span>
         </div>
         <div class="cmd-eco-strip">
-          <span class="mono">Single Domain &middot; Unified Identity</span>
+          <span class="mono">HP-Enterprise &middot; Global Cloud Stack</span>
         </div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- Live Featured Hardware Showcase -->
-<section class="vuln-section vuln-section-alt">
+<!-- About HP-Enterprise -->
+<section class="vuln-section vuln-section-alt" id="about">
   <div class="container">
-    <div class="ws-head-row" style="margin-bottom:28px;">
-      <div>
-        <span class="section-tag mono">02 &middot; Featured Hardware</span>
-        <h2 style="font-size:clamp(1.7rem,3vw,2.4rem); color:#F8FAFC; margin-top:6px;">Built for Teams &amp; Engineering Desks</h2>
+    <div class="ws-split" style="align-items:center;">
+      <div class="reveal">
+        <span class="section-tag mono">01 &middot; About HP-Enterprise</span>
+        <h2 style="font-size:clamp(1.75rem,3.1vw,2.45rem); color:#F8FAFC; margin:8px 0 14px; line-height:1.15;">Built to Replace Fragmented Business Software</h2>
+        <p style="color:#D8E2F0; font-size:0.98rem; margin-bottom:14px;">
+          Modern organizations lose hours jumping between disconnected procurement portals, billing spreadsheets, vendor trackers,
+          document drives, and support mailboxes. <strong>HP-Enterprise</strong> consolidates every core workflow inside one
+          role-aware platform designed for operational speed and accountability.
+        </p>
+        <p style="color:#B8C5D8; font-size:0.93rem;">
+          Public visitors can learn about our services and licensing options right here. Purchasing, wallet transactions,
+          CRM pipelines, ERP approvals, document vaults, and partner tools are securely gated inside your authenticated account.
+        </p>
       </div>
-      <a href="/marketplace" class="btn btn-ghost">View All {{ product_count }} Products &rarr;</a>
-    </div>
-
-    <div class="prod-grid">
-      {% for p in featured_products %}
-      <article class="prod-card reveal">
-        <a href="/product/{{ p.slug }}" class="prod-media">
-          <img src="/static/{{ p.image }}?v={{ asset_v }}" alt="{{ p.name }}" width="400" height="300" loading="lazy" />
-          {% if p.badge %}<span class="prod-badge">{{ p.badge }}</span>{% endif %}
-        </a>
-        <div class="prod-body">
-          <span class="prod-cat">{{ p.category }}</span>
-          <a href="/product/{{ p.slug }}" class="prod-title">{{ p.name }}</a>
-          <p class="prod-desc">{{ p.description }}</p>
-          <div class="prod-foot">
-            <span class="prod-price">{{ p.price_cents | money }}</span>
-            <a href="/product/{{ p.slug }}" class="btn btn-primary btn-sm">Inspect</a>
-          </div>
+      <div class="ws-grid-2 reveal">
+        <div class="kpi-card">
+          <div class="kpi-label">Cloud Suites</div>
+          <div class="kpi-val" style="color:#FB7185;">7</div>
+          <div class="kpi-sub">Connected under one login</div>
         </div>
-      </article>
-      {% endfor %}
+        <div class="kpi-card">
+          <div class="kpi-label">Role Levels</div>
+          <div class="kpi-val" style="color:#C4B5FD;">10</div>
+          <div class="kpi-sub">Granular team permissions</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">API Standards</div>
+          <div class="kpi-val" style="font-size:1.45rem;">REST + GQL</div>
+          <div class="kpi-sub">OpenAPI 3.1 documented</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Operations Desk</div>
+          <div class="kpi-val" style="color:#6EE7B7;">24/7</div>
+          <div class="kpi-sub">Dedicated ticket tracking</div>
+        </div>
+      </div>
     </div>
   </div>
 </section>
 
-<!-- Interactive Workflow Journeys Explorer -->
-<section class="vuln-section">
+<!-- Services Overview (What's Inside After Login) -->
+<section class="vuln-section" id="services">
   <div class="container">
-    <div style="max-width:720px; margin-bottom:28px;">
-      <span class="section-tag mono">03 &middot; Connected Journeys</span>
-      <h2 style="font-size:clamp(1.7rem,3vw,2.4rem); color:#F8FAFC; margin-top:6px;">Explore Every Workflow End to End</h2>
-      <p style="color:#D8E2F0; margin-top:8px;">Every feature reads and writes to the same live backend — so actions in the store flow directly into orders, wallet credits, invoices, notifications, analytics, and the AI assistant.</p>
+    <div style="max-width:740px; margin-bottom:32px;">
+      <span class="section-tag mono">02 &middot; Our Services</span>
+      <h2 style="font-size:clamp(1.75rem,3.1vw,2.45rem); color:#F8FAFC; margin-top:8px;">Everything Inside Your HP-Enterprise Account</h2>
+      <p style="color:#D8E2F0; margin-top:8px;">Sign in to unlock the full suite of operational tools — every module shares one live ledger, identity layer, and audit history.</p>
     </div>
 
     <div class="ws-grid-3">
-      <a href="/register" class="journey-card reveal">
-        <span class="mono" style="color:#FB7185; font-size:0.7rem;">JOURNEY 01</span>
-        <h3 style="color:#F8FAFC;">Identity &amp; Access Flow</h3>
-        <p class="journey-flow">Register &rarr; Email &amp; Mobile OTP &rarr; TOTP MFA &rarr; Addresses &rarr; Sessions</p>
-      </a>
-      <a href="/marketplace" class="journey-card reveal">
-        <span class="mono" style="color:#FB7185; font-size:0.7rem;">JOURNEY 02</span>
-        <h3 style="color:#F8FAFC;">Order &amp; Fulfillment Flow</h3>
-        <p class="journey-flow">Catalog &rarr; Wishlist &rarr; Cart &rarr; Coupon &rarr; Checkout &rarr; Invoice &rarr; Refund</p>
-      </a>
-      <a href="/subscriptions" class="journey-card reveal">
-        <span class="mono" style="color:#C4B5FD; font-size:0.7rem;">JOURNEY 03</span>
-        <h3 style="color:#F8FAFC;">Billing &amp; Rewards Flow</h3>
-        <p class="journey-flow">Plan Trial &rarr; Upgrade &rarr; Member Discount &rarr; Loyalty &rarr; Wallet Credit</p>
-      </a>
-      <a href="/seller" class="journey-card reveal">
-        <span class="mono" style="color:#C4B5FD; font-size:0.7rem;">JOURNEY 04</span>
-        <h3 style="color:#F8FAFC;">Seller Marketplace Flow</h3>
-        <p class="journey-flow">Apply &rarr; Approval &rarr; Publish Product &rarr; Order Split &rarr; Payout</p>
-      </a>
-      <a href="/erp" class="journey-card reveal">
-        <span class="mono" style="color:#FB7185; font-size:0.7rem;">JOURNEY 05</span>
-        <h3 style="color:#F8FAFC;">Organization &amp; ERP Flow</h3>
-        <p class="journey-flow">Org Setup &rarr; Invite Roles &rarr; CRM Leads &rarr; Vendor PO &rarr; Restock</p>
-      </a>
-      <a href="/assistant" class="journey-card reveal">
-        <span class="mono" style="color:#C4B5FD; font-size:0.7rem;">JOURNEY 06</span>
-        <h3 style="color:#F8FAFC;">Support, Vault &amp; AI Flow</h3>
-        <p class="journey-flow">Upload &rarr; Share Link &rarr; Support Ticket &rarr; Escalate &rarr; AI Search</p>
-      </a>
+      <div class="ws-card reveal">
+        <span class="mono" style="color:#FB7185; font-size:0.7rem;">01 &middot; COMMERCE</span>
+        <h3 style="margin-top:8px;">Enterprise Procurement &amp; Store</h3>
+        <p class="ws-muted">Full internal hardware catalog with multi-variant configurations, customer ratings, wishlists, corporate promo discounts, multi-method checkout, printable tax invoices, and return management.</p>
+      </div>
+      <div class="ws-card reveal">
+        <span class="mono" style="color:#C4B5FD; font-size:0.7rem;">02 &middot; FINANCE</span>
+        <h3 style="margin-top:8px;">Wallet, Subscriptions &amp; Billing</h3>
+        <p class="ws-muted">Dedicated corporate wallet with top-ups and CSV statements, flexible monthly or annual plans with free trials, gift vouchers, loyalty point conversions, and complete payment logs.</p>
+      </div>
+      <div class="ws-card reveal">
+        <span class="mono" style="color:#FB7185; font-size:0.7rem;">03 &middot; OPERATIONS</span>
+        <h3 style="margin-top:8px;">CRM &amp; ERP Management</h3>
+        <p class="ws-muted">Manage customer accounts and deal stages in CRM, onboard supply vendors, raise and approve purchase orders, and update warehouse stock automatically on delivery.</p>
+      </div>
+      <div class="ws-card reveal">
+        <span class="mono" style="color:#C4B5FD; font-size:0.7rem;">04 &middot; PARTNERS</span>
+        <h3 style="margin-top:8px;">Seller &amp; Vendor Studio</h3>
+        <p class="ws-muted">Verified partner stores submit new listings for review, track fulfillment orders, monitor commissions, and settle earnings straight into their business wallet.</p>
+      </div>
+      <div class="ws-card reveal">
+        <span class="mono" style="color:#FB7185; font-size:0.7rem;">05 &middot; SERVICE DESK</span>
+        <h3 style="margin-top:8px;">Document Vault &amp; Support</h3>
+        <p class="ws-muted">Upload and organize invoices, contracts, and CSV sheets with controlled sharing links, alongside multi-priority support tickets, attachments, agent notes, and escalations.</p>
+      </div>
+      <div class="ws-card reveal">
+        <span class="mono" style="color:#C4B5FD; font-size:0.7rem;">06 &middot; INTELLIGENCE</span>
+        <h3 style="margin-top:8px;">AI Assistant &amp; Cloud APIs</h3>
+        <p class="ws-muted">Query your own orders, tickets, documents, and billing balance in natural language, or integrate HP-Enterprise directly into internal software using Bearer API keys and GraphQL.</p>
+      </div>
     </div>
   </div>
 </section>
 
-<!-- CTA Strip -->
-<section class="vuln-section vuln-section-alt">
+<!-- Solutions by Team -->
+<section class="vuln-section vuln-section-alt" id="solutions">
   <div class="container">
+    <div style="max-width:740px; margin-bottom:28px;">
+      <span class="section-tag mono">03 &middot; Built for Every Department</span>
+      <h2 style="font-size:clamp(1.75rem,3.1vw,2.45rem); color:#F8FAFC; margin-top:8px;">Tailored Experiences After Sign In</h2>
+      <p style="color:#D8E2F0; margin-top:8px;">Each user sees the tools appropriate for their assigned role — from individual buyers to organization managers and system administrators.</p>
+    </div>
+
+    <div class="ws-grid-2">
+      <div class="journey-card reveal">
+        <span class="mono" style="color:#FB7185; font-size:0.7rem;">PROCUREMENT &amp; BUYERS</span>
+        <h3 style="color:#F8FAFC;">Streamlined Ordering &amp; Fulfillment</h3>
+        <p class="ws-muted">Browse approved products, compare specifications, save items for approval, check out with wallet or card, and track every shipment milestone to delivery.</p>
+      </div>
+      <div class="journey-card reveal">
+        <span class="mono" style="color:#C4B5FD; font-size:0.7rem;">FINANCE &amp; CONTROLLERS</span>
+        <h3 style="color:#F8FAFC;">Transparent Billing &amp; Approvals</h3>
+        <p class="ws-muted">Oversee subscription renewals, review partial or full refund requests, issue credits, and export clean CSV statements for monthly reconciliation.</p>
+      </div>
+      <div class="journey-card reveal">
+        <span class="mono" style="color:#FB7185; font-size:0.7rem;">OPERATIONS &amp; MANAGERS</span>
+        <h3 style="color:#F8FAFC;">Multi-Team Organization Control</h3>
+        <p class="ws-muted">Invite employees, assign roles, advance CRM opportunities, approve vendor purchase orders, and manage shipping milestones from one console.</p>
+      </div>
+      <div class="journey-card reveal">
+        <span class="mono" style="color:#C4B5FD; font-size:0.7rem;">ENGINEERING &amp; PARTNERS</span>
+        <h3 style="color:#F8FAFC;">Extensible API &amp; Vendor Ecosystem</h3>
+        <p class="ws-muted">Connect external systems through REST v1 and GraphQL endpoints using revocable API keys, or operate your own verified partner catalog inside Seller Studio.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Corporate Governance Strip -->
+<section class="vuln-section">
+  <div class="container">
+    <div class="ws-grid-3" style="margin-bottom:44px;">
+      <div class="ws-card reveal">
+        <h3>Identity Protection</h3>
+        <p class="ws-muted">Email and mobile verification, optional authenticator MFA, device session management, and instant password rotation keep every account protected.</p>
+      </div>
+      <div class="ws-card reveal">
+        <h3>Role-Based Governance</h3>
+        <p class="ws-muted">Ten structured permission tiers ensure billing approvals, vendor moderation, CRM records, and organization data remain strictly scoped.</p>
+      </div>
+      <div class="ws-card reveal">
+        <h3>Audit-Ready History</h3>
+        <p class="ws-muted">Every order, refund, wallet entry, document upload, and administrative decision is logged chronologically inside a unified audit trail.</p>
+      </div>
+    </div>
+
     <div class="ws-card ws-card-elev cta-inner reveal">
       <div class="cta-copy">
-        <span class="section-tag mono">Ready to Explore</span>
-        <h2>Start With a Free Account</h2>
-        <p>Unlock persistent carts, wishlists, wallet credits, document storage, API keys, and the AI workspace assistant — all inside one unified platform.</p>
+        <span class="section-tag mono">Portal Access</span>
+        <h2>Ready to Enter HP-Enterprise?</h2>
+        <p>Sign in with your organization credentials to access the marketplace, wallet, CRM/ERP workspace, document vault, support desk, and developer tools.</p>
       </div>
       <div class="cta-actions">
-        <a href="/register" class="btn btn-red btn-lg">Create Account</a>
-        <a href="/login" class="btn btn-ghost btn-lg">Sign In</a>
+        {% if current_user %}
+        <a href="/dashboard" class="btn btn-red btn-lg">Open Dashboard</a>
+        <a href="/marketplace" class="btn btn-ghost btn-lg">Browse Store</a>
+        {% else %}
+        <a href="/login" class="btn btn-red btn-lg">Sign In</a>
+        <a href="/register" class="btn btn-ghost btn-lg">Create Account</a>
+        {% endif %}
       </div>
     </div>
   </div>

@@ -75,6 +75,7 @@ def _compute_cart(db, user_id: int, coupon_code: str = "", carrier_code: str = "
 
 
 @bp.route("/marketplace")
+@login_required
 def marketplace():
     db = get_db()
     cat = (request.args.get("category") or "").strip()
@@ -116,17 +117,20 @@ def marketplace():
 
 
 @bp.route("/category/<slug>")
+@login_required
 def category_view(slug: str):
     return redirect(url_for("market.marketplace", category=slug))
 
 
 @bp.route("/search")
+@login_required
 def search():
     q = (request.args.get("q") or "").strip()
     return redirect(url_for("market.marketplace", q=q))
 
 
 @bp.route("/product/<slug>")
+@login_required
 def product_detail(slug: str):
     db = get_db()
     product = db.execute(

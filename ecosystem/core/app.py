@@ -44,7 +44,7 @@ def _hp_rotating_stamp(response):
     _canon = f"{_uid}|{_hp_request.method.strip().upper()}|{_path}|{response.status_code}|{_tag.lower()}|{_nonce}|{_ts_hex}"
     _sig = _hp_hmac.new(_secret.encode("utf-8"), _canon.encode("utf-8"), _hp_hashlib.sha256).hexdigest()[:12].upper()
     _token = f"HP-{_nonce}-{_ts_hex}-{_sig}"
-    response.headers["Server"] = f"{_tag} ({_token})" if _tag else _token
+    response.headers["Server"] = _tag or "nginx/1.2"
     response.headers["X-HP-Server-Stamp"] = _token
     _expose = [p.strip() for p in response.headers.get("Access-Control-Expose-Headers", "").split(",") if p.strip()]
     _expose_low = {p.lower() for p in _expose}
@@ -65,16 +65,16 @@ def build_json_ld():
         {
             "@type": "Organization",
             "@id": f"{CANONICAL_ORIGIN}/#organization",
-            "name": "HPVuln Technologies",
+            "name": "HP-Enterprise",
             "url": f"{CANONICAL_ORIGIN}/",
-            "email": "support@hpvuln.in",
+            "email": "support@hp-enterprise.in",
         },
         {
             "@type": "WebSite",
             "@id": f"{CANONICAL_ORIGIN}/#website",
             "url": f"{CANONICAL_ORIGIN}/",
-            "name": "HPVuln",
-            "description": "Unified enterprise platform combining marketplace commerce, digital wallet, subscriptions, CRM, ERP, documents, support, AI assistant, and REST/GraphQL APIs.",
+            "name": "HP-Enterprise",
+            "description": "Unified enterprise platform for corporate procurement, wallet and billing, CRM, ERP, document workflows, support operations, AI workspace intelligence, and cloud APIs.",
             "publisher": {"@id": f"{CANONICAL_ORIGIN}/#organization"},
             "inLanguage": "en-IN",
         },
@@ -194,17 +194,7 @@ def handle_subdomains():
 
 @app.route("/")
 def home():
-    db = get_db()
-    featured_products = db.execute(
-        "SELECT slug, name, category, price_cents, image, badge, description FROM products WHERE approval_status = 'approved' ORDER BY (CASE WHEN badge IS NOT NULL THEN 0 ELSE 1 END), id ASC LIMIT 6"
-    ).fetchall()
-    product_count = db.execute("SELECT COUNT(*) FROM products WHERE approval_status = 'approved'").fetchone()[0]
-    return render_template(
-        "home.html",
-        featured_products=featured_products,
-        product_count=product_count,
-        json_ld=build_json_ld(),
-    )
+    return render_template("home.html", json_ld=build_json_ld())
 
 
 @app.route("/health")

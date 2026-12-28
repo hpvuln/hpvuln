@@ -38,7 +38,7 @@ def _send_smtp(destination: str, subject: str, body: str) -> bool:
     port = int(os.environ.get("SMTP_PORT", "587"))
     user = os.environ.get("SMTP_USER", "").strip()
     password = os.environ.get("SMTP_PASSWORD", "")
-    sender = os.environ.get("SMTP_FROM", "no-reply@hpvuln.in").strip()
+    sender = os.environ.get("SMTP_FROM", "no-reply@hp-enterprise.in").strip()
 
     msg = EmailMessage()
     msg["Subject"] = subject
@@ -104,8 +104,8 @@ def create_otp_challenge(db, user_id: int | None, channel: str, purpose: str, de
     if provider_mode == "live" and channel == "email":
         sent = _send_smtp(
             dest,
-            "HPVuln Verification Code",
-            f"Your HPVuln verification code is valid for 5 minutes.\nPurpose: {purpose}\nReference: {challenge_uid}",
+            "HP-Enterprise Verification Code",
+            f"Your HP-Enterprise verification code is valid for 5 minutes.\nPurpose: {purpose}\nReference: {challenge_uid}",
         )
         delivery_mode = "smtp" if sent else "sandbox"
     elif provider_mode == "live" and channel == "sms":
@@ -184,6 +184,6 @@ def verify_totp(secret_b32: str | None, token: str, window: int = 1) -> bool:
     return False
 
 
-def totp_uri(secret_b32: str, email: str, issuer: str = "HPVuln") -> str:
+def totp_uri(secret_b32: str, email: str, issuer: str = "HP-Enterprise") -> str:
     label = quote(f"{issuer}:{email}")
     return f"otpauth://totp/{label}?secret={secret_b32}&issuer={quote(issuer)}&digits=6&period=30"

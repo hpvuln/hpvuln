@@ -99,7 +99,7 @@ def export_documents():
     w.writerow(["Document ID", "Filename", "MIME Type", "Bytes", "Purpose", "Visibility", "Uploaded"])
     for r in rows:
         w.writerow([r["doc_uid"], r["original_name"], r["mime_type"], r["size_bytes"], r["purpose"], r["visibility"], r["created_at"]])
-    return Response(buf.getvalue(), mimetype="text/csv", headers={"Content-Disposition": 'attachment; filename="hpvuln-documents.csv"'})
+    return Response(buf.getvalue(), mimetype="text/csv", headers={"Content-Disposition": 'attachment; filename="hp-enterprise-documents.csv"'})
 
 
 def _serve_doc(row):

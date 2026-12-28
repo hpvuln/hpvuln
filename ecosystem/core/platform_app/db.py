@@ -741,7 +741,7 @@ def init_db() -> None:
             uid = cur.lastrowid
             db.execute("INSERT OR IGNORE INTO notification_prefs (user_id) VALUES (?)", (uid,))
             if role in ("super_administrator", "administrator", "premium_customer") and not env_pw.strip():
-                print(f"[HPVuln] Initialized {role}: {email_l} | password={pw}", flush=True)
+                print(f"[HP-Enterprise] Initialized {role}: {email_l} | password={pw}", flush=True)
 
     seller_user = db.execute("SELECT id FROM users WHERE role = 'seller' LIMIT 1").fetchone()
     seller_id = None

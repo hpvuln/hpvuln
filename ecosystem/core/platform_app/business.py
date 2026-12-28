@@ -312,7 +312,7 @@ def crm_export():
     w.writerow(["Lead ID", "Company", "Contact", "Email", "Phone", "Value ($)", "Stage", "Created"])
     for r in rows:
         w.writerow([r["lead_uid"], r["company"], r["contact_name"], r["email"], r["phone"] or "", f"{r['value_cents']/100:.2f}", r["stage"], r["created_at"]])
-    return Response(buf.getvalue(), mimetype="text/csv", headers={"Content-Disposition": 'attachment; filename="hpvuln-crm-leads.csv"'})
+    return Response(buf.getvalue(), mimetype="text/csv", headers={"Content-Disposition": 'attachment; filename="hp-enterprise-crm-leads.csv"'})
 
 
 @bp.route("/erp", methods=["GET", "POST"])
