@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Order {{ order['order_uid'] }} | HackerPlus Store{% endblock %}
+{% block title %}Order {{ order['order_uid'] }} | HPStore{% endblock %}
 {% block content %}
 <section class="shop-section shop-section-top">
   <div class="container">
@@ -8,7 +8,7 @@
     <div class="panel-card receipt-card">
       <div class="section-row-head tight">
         <div>
-          <span class="section-tag mono">Simulated Receipt</span>
+          <span class="section-tag mono">Order Receipt</span>
           <h1>{{ order['order_uid'] }}</h1>
           <p class="card-sub">Owner UID: <code class="mono-inline">{{ owner['user_uid'] }}</code> &middot; {{ order['created_at'] }}</p>
         </div>

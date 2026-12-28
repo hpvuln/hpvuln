@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>{% block title %}HackerPlus Store | Secure Security Hardware &amp; Gear{% endblock %}</title>
-  <meta name="description" content="Enterprise security hardware, lab servers, diagnostics, and workstation gear from the HackerPlus Store." />
+  <title>{% block title %}HPStore | Enterprise Hardware, Compute &amp; Workstation Gear{% endblock %}</title>
+  <meta name="description" content="Shop workstation hardware, storage, networking gear, rack compute, and care plans from HPStore." />
   <meta name="theme-color" content="#030406" />
   <meta name="color-scheme" content="dark" />
   <link rel="icon" type="image/webp" href="{{ url_for('static', filename='logo_new.webp', v=asset_v) }}" />
@@ -17,11 +17,11 @@
 <body>
   <nav class="navbar" id="navbar" aria-label="Primary Navigation">
     <div class="nav-inner container">
-      <a href="{{ url_for('index') }}" class="logo" aria-label="HackerPlus Store Home">
+      <a href="{{ url_for('index') }}" class="logo" aria-label="HPStore Home">
         <div class="logo-img-wrap">
           <picture>
             <source srcset="{{ url_for('static', filename='logo_new.webp', v=asset_v) }}" type="image/webp" />
-            <img src="{{ url_for('static', filename='logo_new.png', v=asset_v) }}" alt="HackerPlus" class="logo-img" width="32" height="32" />
+            <img src="{{ url_for('static', filename='logo_new.png', v=asset_v) }}" alt="HPStore" class="logo-img" width="32" height="32" />
           </picture>
         </div>
         <span class="logo-text">HP<span class="accent">Store</span></span>
@@ -92,17 +92,16 @@
     <div class="container">
       <div class="footer-grid">
         <div class="footer-brand">
-          <a href="{{ url_for('index') }}" class="logo" aria-label="HackerPlus Store Home">
+          <a href="{{ url_for('index') }}" class="logo" aria-label="HPStore Home">
             <div class="logo-img-wrap">
               <picture>
                 <source srcset="{{ url_for('static', filename='logo_new.webp', v=asset_v) }}" type="image/webp" />
-                <img src="{{ url_for('static', filename='logo_new.png', v=asset_v) }}" alt="HackerPlus" class="logo-img" width="30" height="30" />
+                <img src="{{ url_for('static', filename='logo_new.png', v=asset_v) }}" alt="HPStore" class="logo-img" width="30" height="30" />
               </picture>
             </div>
             <span class="logo-text">HP<span class="accent">Store</span></span>
           </a>
-          <p>Hardened hardware storefront with unique UUID accounts, simulated payment &amp; subscription workflows, strict CSP, CSRF protection, and validated file uploads.</p>
-          <span class="security-pill">Hardened Storefront &middot; Simulated Billing</span>
+          <p>Precision hardware, rack-ready compute, networking equipment, and workstation accessories with fast checkout and membership care plans.</p>
         </div>
 
         <div class="footer-col">
@@ -126,19 +125,19 @@
         </div>
 
         <div class="footer-col">
-          <h4>Ecosystem</h4>
+          <h4>Platform</h4>
           <ul>
-            <li><a href="https://www.hackerplus.in" target="_blank" rel="noopener">HackerPlus Main</a></li>
-            <li><a href="https://hplabs.in" target="_blank" rel="noopener">HP Labs Range</a></li>
-            <li><a href="https://hpvuln.in" target="_blank" rel="noopener">HPVuln Portal</a></li>
-            <li><a href="{{ url_for('health') }}">Health Check</a></li>
+            <li><a href="{{ portal_url }}">HPVuln Home</a></li>
+            <li><a href="{{ portal_url }}/services">Cloud Plans</a></li>
+            <li><a href="{{ portal_url }}/support">Support Center</a></li>
+            <li><a href="{{ url_for('health') }}">Status</a></li>
           </ul>
         </div>
       </div>
 
       <div class="footer-bottom">
-        <span class="mono">&copy; {{ year }} HackerPlus Store &middot; All payments on this storefront are simulated.</span>
-        <span class="mono">Strict CSP &middot; CSRF Protected &middot; Scrypt Hashing</span>
+        <span class="mono">&copy; {{ year }} HPStore &middot; HPVuln Technologies. All rights reserved.</span>
+        <span class="mono">Hardware &middot; Compute &middot; Membership Care</span>
       </div>
     </div>
   </footer>

@@ -49,7 +49,8 @@ ALLOWED_ORIGINS = frozenset(
     for o in os.environ.get("ALLOWED_ORIGINS", "").split(",")
     if o.strip()
 )
-ASSET_VERSION = "20261228a"
+ASSET_VERSION = "20261228b"
+PORTAL_URL = os.environ.get("PORTAL_URL", "https://hpvuln-core.onrender.com").strip().rstrip("/")
 TAX_RATE = 0.18
 MAX_UPLOAD_BYTES = 5 * 1024 * 1024  # 5 MB
 
@@ -62,7 +63,7 @@ SUBSCRIPTION_PLANS = {
         "name": "Basic Guard",
         "monthly_cents": 1900,
         "annual_cents": 18240,  # 20% discount
-        "tagline": "Extended hardware warranty & firmware alerts for solo builders.",
+        "tagline": "Extended hardware warranty & firmware updates for individual owners.",
         "features": [
             "2-year extended hardware warranty",
             "Priority security firmware notifications",
@@ -75,7 +76,7 @@ SUBSCRIPTION_PLANS = {
         "name": "Pro Defender",
         "monthly_cents": 4900,
         "annual_cents": 47040,
-        "tagline": "Built for engineers, labs, and red/blue team workstations.",
+        "tagline": "Built for engineers, studios, and growing technical teams.",
         "features": [
             "3-year hardware replacement guarantee",
             "Free express insured shipping worldwide",
@@ -426,13 +427,13 @@ def init_db() -> None:
             (
                 "edge-lab-rack-server",
                 "HP-SRV-1U",
-                "Edge Lab 1U Compute Node",
+                "Edge 1U Compute Node",
                 "Infrastructure",
                 129900,
                 6,
                 "products/server.svg",
                 "Enterprise",
-                "Quiet short-depth 1U compute server engineered for isolated test beds, Docker clusters, and CI runners.",
+                "Quiet short-depth 1U compute server engineered for virtualization clusters, analytics workloads, and CI pipelines.",
                 {"CPU": "16-Core Xeon-Class", "Memory": "64 GB ECC DDR5", "Storage": "Dual NVMe RAID-1", "NIC": "Dual 10GbE SFP+"},
             ),
             (
@@ -480,7 +481,7 @@ def init_db() -> None:
                 22,
                 "products/headphones.svg",
                 "Popular",
-                "Hybrid active noise-canceling headset tuned for focused incident response calls and long lab sessions.",
+                "Hybrid active noise-canceling headset tuned for focused engineering calls and extended studio sessions.",
                 {"ANC": "Hybrid -42 dB", "Battery": "45 Hours", "Mic": "Dual Beamforming", "Driver": "40 mm Dynamic"},
             ),
             (
@@ -557,7 +558,7 @@ def init_db() -> None:
         )
         _audit(db, None, "system_seed", f"Seeded admin account ({admin_email})")
         if generated:
-            print(f"[HPVuln Shop] Initialized admin account: {admin_email} | password={admin_pw}", flush=True)
+            print(f"[HPStore] Initialized admin account: {admin_email} | password={admin_pw}", flush=True)
 
     user_email = os.environ.get("SHOP_USER_EMAIL", "alex@hpvuln.local").strip().lower()
     if not db.execute("SELECT 1 FROM users WHERE email = ?", (user_email,)).fetchone():
@@ -575,7 +576,7 @@ def init_db() -> None:
         )
         _audit(db, None, "system_seed", f"Seeded customer account ({user_email})")
         if generated_u:
-            print(f"[HPVuln Shop] Initialized demo customer: {user_email} | password={user_pw}", flush=True)
+            print(f"[HPStore] Initialized demo customer: {user_email} | password={user_pw}", flush=True)
 
     db.commit()
     db.close()
@@ -778,6 +779,7 @@ def inject_globals():
         "cart_count": cart_count,
         "active_sub": active_sub,
         "asset_v": ASSET_VERSION,
+        "portal_url": PORTAL_URL,
         "plans": SUBSCRIPTION_PLANS,
         "year": datetime.now(timezone.utc).year,
     }
@@ -1042,7 +1044,7 @@ def checkout():
             exp = (request.form.get("card_expiry") or "").strip()
             cvv = (request.form.get("card_cvv") or "").strip()
             if not _luhn_check(raw_card):
-                return render_template("checkout.html", items=items, subtotal=subtotal, tax=tax, total=total, error="Please enter a valid payment card number (simulated gateway validates via Luhn check; digits are never stored)."), 400
+                return render_template("checkout.html", items=items, subtotal=subtotal, tax=tax, total=total, error="Please enter a valid payment card number."), 400
             if not re.match(r"^(0[1-9]|1[0-2])/\d{2}$", exp):
                 return render_template("checkout.html", items=items, subtotal=subtotal, tax=tax, total=total, error="Expiry must follow MM/YY format."), 400
             if not re.match(r"^\d{3,4}$", cvv):
@@ -1082,7 +1084,7 @@ def checkout():
         order_tax = round(order_subtotal * TAX_RATE)
         order_total = order_subtotal + order_tax
         order_uid = _new_uid("ord")
-        payment_ref = f"SIM-{secrets.token_hex(6).upper()}"
+        payment_ref = f"PAY-{secrets.token_hex(6).upper()}"
         now = _utc_now()
 
         cur = db.execute(
@@ -1128,7 +1130,7 @@ def checkout():
         _audit(db, user["id"], "order_created", f"Order {order_uid} total={_format_money(order_total)} method={payment_method}")
         db.commit()
 
-        flash(f"Simulated payment approved ({payment_ref}). Order {order_uid} confirmed.", "success")
+        flash(f"Payment approved ({payment_ref}). Order {order_uid} confirmed.", "success")
         return redirect(url_for("order_detail", order_uid=order_uid))
 
     return render_template("checkout.html", items=items, subtotal=subtotal, tax=tax, total=total, error=None)
@@ -1157,7 +1159,7 @@ def subscription_activate():
     db = get_db()
     db.execute("UPDATE subscriptions SET status = 'cancelled', updated_at = ? WHERE user_id = ? AND status = 'active'", (now, user["id"]))
     sub_uid = _new_uid("sub")
-    pay_ref = f"SIMSUB-{secrets.token_hex(5).upper()}"
+    pay_ref = f"SUB-{secrets.token_hex(5).upper()}"
     db.execute(
         """
         INSERT INTO subscriptions (sub_uid, user_id, plan_code, plan_name, billing_cycle, price_cents, status, payment_ref, created_at, updated_at)
@@ -1167,7 +1169,7 @@ def subscription_activate():
     )
     _audit(db, user["id"], "subscription_activated", f"Switched to {plan['code']} ({cycle}) ref={pay_ref}")
     db.commit()
-    flash(f"{plan['name']} ({cycle.title()}) membership activated via simulated billing ({pay_ref}).", "success")
+    flash(f"{plan['name']} ({cycle.title()}) membership activated ({pay_ref}).", "success")
     return redirect(url_for("profile"))
 
 

@@ -1,16 +1,16 @@
 {% extends "base.html" %}
-{% block title %}Admin Console | HackerPlus Store{% endblock %}
+{% block title %}Admin Console | HPStore{% endblock %}
 {% block content %}
 <section class="shop-section shop-section-top">
   <div class="container">
     <div class="page-head-tight">
-      <span class="section-tag mono">RBAC Protected &middot; Administrator Console</span>
+      <span class="section-tag mono">Administration Console</span>
       <h1>Store <span class="gradient-text">Admin Panel</span></h1>
-      <p>Manage registered accounts by unique UUID, monitor order fulfillment, update hardware inventory, and review security audit logs.</p>
+      <p>Manage registered accounts, monitor order fulfillment, update hardware inventory, and review recent account activity.</p>
     </div>
 
     <div class="kpi-grid">
-      <div class="panel-card kpi-card"><span class="mono">Simulated Revenue</span><strong>{{ kpis['revenue_cents']|money }}</strong></div>
+      <div class="panel-card kpi-card"><span class="mono">Total Revenue</span><strong>{{ kpis['revenue_cents']|money }}</strong></div>
       <div class="panel-card kpi-card"><span class="mono">Registered Users</span><strong>{{ kpis['users'] }}</strong></div>
       <div class="panel-card kpi-card"><span class="mono">Total Orders</span><strong>{{ kpis['orders'] }}</strong></div>
       <div class="panel-card kpi-card"><span class="mono">Active Subscriptions</span><strong>{{ kpis['active_subs'] }}</strong></div>
@@ -158,7 +158,7 @@
       </div>
 
       <div class="panel-card">
-        <h3>Security Audit Log</h3>
+        <h3>Activity Log</h3>
         <div class="mini-list">
           {% for l in logs %}
           <div class="mini-row static">

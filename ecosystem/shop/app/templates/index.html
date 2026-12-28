@@ -1,12 +1,12 @@
 {% extends "base.html" %}
-{% block title %}HackerPlus Store | Security Hardware, Lab Gear &amp; Plans{% endblock %}
+{% block title %}HPStore | Hardware, Compute &amp; Workstation Gear{% endblock %}
 {% block content %}
 <section class="shop-hero">
   <div class="hero-cmd-grid" aria-hidden="true"></div>
   <div class="container shop-hero-inner">
     <span class="section-tag mono">01 &middot; Enterprise Hardware Store</span>
-    <h1 class="shop-hero-title">Engineered Gear for <span class="gradient-text">Security Teams</span></h1>
-    <p class="shop-hero-sub">Shop encrypted storage, rack-ready lab compute, diagnostics, and workstation hardware—backed by simulated payment &amp; subscription billing, unique UUID accounts, and full role-based administration.</p>
+    <h1 class="shop-hero-title">Engineered Gear for <span class="gradient-text">Modern Teams</span></h1>
+    <p class="shop-hero-sub">Shop high-speed storage, rack-ready compute, precision diagnostics, and workstation hardware with fast checkout and optional Care memberships.</p>
 
     <form method="GET" action="{{ url_for('index') }}" class="shop-search-bar" role="search">
       <svg class="hp-svg hp-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
@@ -31,7 +31,7 @@
         <h2>{% if active_category %}{{ active_category }}{% elif search_q %}Results for &ldquo;{{ search_q }}&rdquo;{% else %}Featured Catalog{% endif %}</h2>
         <p>{{ products|length }} product{{ 's' if products|length != 1 else '' }} available</p>
       </div>
-      <a href="{{ url_for('subscriptions') }}" class="btn btn-ghost btn-sm">Explore Guard Plans &rarr;</a>
+      <a href="{{ url_for('subscriptions') }}" class="btn btn-ghost btn-sm">Explore Care Plans &rarr;</a>
     </div>
 
     {% if products %}
@@ -81,7 +81,7 @@
     <div class="sub-banner">
       <div class="sub-banner-copy">
         <span class="section-tag mono">02 &middot; Membership Add-On</span>
-        <h2>Protect every device with a <span class="gradient-text">Guard Subscription</span></h2>
+        <h2>Protect every device with a <span class="gradient-text">Care Membership</span></h2>
         <p>Bundle extended hardware replacement warranties, express shipping, and recurring store discounts directly during checkout or manage your plan from your account panel.</p>
       </div>
       <a href="{{ url_for('subscriptions') }}" class="btn btn-primary btn-lg">Compare Plans &rarr;</a>

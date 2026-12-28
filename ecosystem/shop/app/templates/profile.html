@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Account Panel | HackerPlus Store{% endblock %}
+{% block title %}Account Panel | HPStore{% endblock %}
 {% block content %}
 <section class="shop-section shop-section-top">
   <div class="container">
@@ -88,15 +88,15 @@
           </form>
         </div>
         {% else %}
-        <p class="card-sub">No active Guard subscription on this account.</p>
+        <p class="card-sub">No active Care membership on this account.</p>
         <a href="{{ url_for('subscriptions') }}" class="btn btn-primary btn-sm align-start">Browse Plans</a>
         {% endif %}
       </div>
 
       <!-- Safe File Upload -->
       <div class="panel-card" id="uploads">
-        <h3>Validated File Upload</h3>
-        <p class="card-sub">Upload a profile avatar (PNG/JPG/WEBP) or purchase document (PDF/image). Stored outside web root with magic-byte validation (max 5 MB).</p>
+        <h3>Profile Avatar &amp; Documents</h3>
+        <p class="card-sub">Upload a profile photo (PNG, JPG, or WEBP) or purchase receipt (PDF or image, up to 5 MB).</p>
         <form method="POST" action="{{ url_for('profile_upload') }}" enctype="multipart/form-data" class="form-stack">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
           <div class="form-group">

@@ -1,14 +1,14 @@
 {
-  "name": "HPVuln — Simulated Cybersecurity Target Platform",
+  "name": "HPVuln — Commerce, Banking, Workspace & Cloud Platform",
   "short_name": "HPVuln",
-  "description": "Authorized, isolated vulnerable target infrastructure by HackerPlus for offensive security validation, exploit research, and training with HP Labs (hplabs.in).",
+  "description": "Unified enterprise platform for digital commerce, banking, team workspaces, developer APIs, and scalable cloud infrastructure.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "background_color": "#030406",
   "theme_color": "#030406",
   "lang": "en-IN",
-  "categories": ["security", "education", "developer"],
+  "categories": ["business", "productivity", "cloud"],
   "icons": [
     {
       "src": "/icon-192.png",

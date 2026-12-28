@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Shopping Cart | HackerPlus Store{% endblock %}
+{% block title %}Shopping Cart | HPStore{% endblock %}
 {% block content %}
 <section class="shop-section shop-section-top">
   <div class="container">
@@ -45,7 +45,7 @@
           <div><span>Shipping</span><strong class="text-ok">Free</strong></div>
           <div class="summary-total"><span>Total</span><strong>{{ total|money }}</strong></div>
         </div>
-        <p class="summary-note">All prices are calculated server-side from the product database. Optional Guard Membership can be added at checkout.</p>
+        <p class="summary-note">All prices are calculated at checkout. Optional Care membership plans can be added in the next step.</p>
         <a href="{{ url_for('checkout') }}" class="btn btn-red btn-full">Proceed to Checkout &rarr;</a>
         <a href="{{ url_for('index') }}" class="btn btn-ghost btn-full">Continue Shopping</a>
       </aside>

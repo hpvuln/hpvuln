@@ -10,6 +10,8 @@ services:
     envVars:
       - key: HP_SERVER_BANNER
         value: nginx/1.2
+      - key: SHOP_URL
+        value: https://hpvuln-shop.onrender.com
       - key: HPVULN_PROOF_SECRET
         sync: false
 
@@ -26,6 +28,8 @@ services:
         value: nginx/1.2
       - key: COOKIE_SECURE
         value: "1"
+      - key: PORTAL_URL
+        value: https://hpvuln-core.onrender.com
       - key: HPVULN_PROOF_SECRET
         sync: false
       - key: SHOP_SECRET_KEY

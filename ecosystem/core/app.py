@@ -4,6 +4,7 @@ import hashlib as _hp_hashlib
 import hmac as _hp_hmac
 import json
 import os
+import os as _hp_os
 import random
 import secrets as _hp_secrets
 import time as _hp_time
@@ -11,12 +12,9 @@ import time as _hp_time
 app = Flask(__name__)
 
 STATIC_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static")
-ASSET_VERSION = "20261228b"
-CANONICAL_ORIGIN = "https://hpvuln.in"
+ASSET_VERSION = "20261228c"
+CANONICAL_ORIGIN = os.environ.get("CANONICAL_ORIGIN", "https://hpvuln.in").rstrip("/")
 
-
-
-import os as _hp_os, hashlib as _hp_hashlib, hmac as _hp_hmac, secrets as _hp_secrets, time as _hp_time
 
 @app.after_request
 def _hp_rotating_stamp(response):
@@ -57,38 +55,40 @@ def _hp_rotating_stamp(response):
         _expose.append("Server")
     response.headers["Access-Control-Expose-Headers"] = ", ".join(_expose)
     return response
-# ── Shared JSON-LD Schema Builder ────────────────────────────────────────────
+
+
+def _service_urls(host_ip: str) -> dict[str, str]:
+    return {
+        "shop_url": os.environ.get("SHOP_URL", "").strip().rstrip("/") or f"http://{host_ip}:8081",
+        "bank_url": os.environ.get("BANK_URL", "").strip().rstrip("/") or f"http://{host_ip}:8082",
+        "portal_url": os.environ.get("PORTAL_URL", "").strip().rstrip("/") or f"http://{host_ip}:8083",
+        "api_url": os.environ.get("API_URL", "").strip().rstrip("/") or f"http://{host_ip}:8084",
+        "graph_url": os.environ.get("GRAPH_URL", "").strip().rstrip("/") or f"http://{host_ip}:8085",
+        "mobile_url": os.environ.get("MOBILE_API_URL", "").strip().rstrip("/") or f"http://{host_ip}:8086",
+        "infra_url": os.environ.get("INFRA_URL", "").strip().rstrip("/") or f"http://{host_ip}:8087",
+        "cloud_url": os.environ.get("CLOUD_URL", "").strip().rstrip("/") or f"http://{host_ip}:8088",
+        "dir_url": os.environ.get("DIRECTORY_URL", "").strip().rstrip("/") or f"http://{host_ip}:8089",
+        "cluster_url": os.environ.get("CLUSTER_URL", "").strip().rstrip("/") or f"http://{host_ip}:8090",
+    }
+
+
 def build_json_ld(page_title, page_desc, canonical_url, page_path="/"):
     graph = [
         {
             "@type": "Organization",
-            "@id": "https://www.hackerplus.in/#organization",
-            "name": "HackerPlus",
-            "url": "https://www.hackerplus.in/",
-            "sameAs": [
-                "https://www.hackerplus.in",
-                "https://hplabs.in",
-                "https://hpvuln.in",
-            ],
+            "@id": f"{CANONICAL_ORIGIN}/#organization",
+            "name": "HPVuln Technologies",
+            "url": f"{CANONICAL_ORIGIN}/",
+            "email": "support@hpvuln.in",
         },
         {
             "@type": "WebSite",
             "@id": f"{CANONICAL_ORIGIN}/#website",
             "url": f"{CANONICAL_ORIGIN}/",
             "name": "HPVuln",
-            "description": "Authorized, isolated simulated vulnerable target infrastructure by HackerPlus for offensive security testing and lab validation.",
-            "publisher": {"@id": "https://www.hackerplus.in/#organization"},
+            "description": "Unified enterprise platform for digital commerce, banking, team workspaces, developer APIs, and cloud infrastructure.",
+            "publisher": {"@id": f"{CANONICAL_ORIGIN}/#organization"},
             "inLanguage": "en-IN",
-        },
-        {
-            "@type": "SoftwareApplication",
-            "@id": f"{CANONICAL_ORIGIN}/#platform",
-            "name": "HPVuln",
-            "url": f"{CANONICAL_ORIGIN}/",
-            "applicationCategory": "SecurityApplication",
-            "operatingSystem": "Web, Docker",
-            "description": "Isolated Docker-based vulnerable target environments across Web, API, Mobile, Network, Cloud, and Enterprise ecosystems for authorized testing only.",
-            "provider": {"@id": "https://www.hackerplus.in/#organization"},
         },
         {
             "@type": "WebPage",
@@ -97,7 +97,6 @@ def build_json_ld(page_title, page_desc, canonical_url, page_path="/"):
             "name": page_title,
             "description": page_desc,
             "isPartOf": {"@id": f"{CANONICAL_ORIGIN}/#website"},
-            "about": {"@id": f"{CANONICAL_ORIGIN}/#platform"},
             "inLanguage": "en-IN",
         },
     ]
@@ -107,18 +106,8 @@ def build_json_ld(page_title, page_desc, canonical_url, page_path="/"):
             {
                 "@type": "BreadcrumbList",
                 "itemListElement": [
-                    {
-                        "@type": "ListItem",
-                        "position": 1,
-                        "name": "Home",
-                        "item": f"{CANONICAL_ORIGIN}/",
-                    },
-                    {
-                        "@type": "ListItem",
-                        "position": 2,
-                        "name": label,
-                        "item": canonical_url,
-                    },
+                    {"@type": "ListItem", "position": 1, "name": "Home", "item": f"{CANONICAL_ORIGIN}/"},
+                    {"@type": "ListItem", "position": 2, "name": label, "item": canonical_url},
                 ],
             }
         )
@@ -132,8 +121,8 @@ BASE_TEMPLATE = """<!DOCTYPE html>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>{{ meta_title }}</title>
   <meta name="description" content="{{ meta_desc }}" />
-  <meta name="keywords" content="HPVuln, HackerPlus, Vulnerable Targets, Cyber Range, Authorized Security Testing, Web Pentesting, API Security Labs, Mobile Security Labs, Network Pentesting, Simulated Targets" />
-  <meta name="author" content="HackerPlus" />
+  <meta name="keywords" content="HPVuln, Enterprise Cloud, Digital Commerce, Digital Banking, Team Workspace, REST API, GraphQL, Cloud Infrastructure" />
+  <meta name="author" content="HPVuln Technologies" />
   <meta name="robots" content="{{ robots_meta }}" />
   <meta name="theme-color" content="#030406" />
   <meta name="color-scheme" content="dark" />
@@ -151,7 +140,7 @@ BASE_TEMPLATE = """<!DOCTYPE html>
   <link rel="manifest" href="/manifest.webmanifest" />
 
   <!-- Open Graph / Twitter -->
-  <meta property="og:site_name" content="HPVuln — HackerPlus" />
+  <meta property="og:site_name" content="HPVuln" />
   <meta property="og:locale" content="en_IN" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="{{ meta_title }}" />
@@ -160,12 +149,12 @@ BASE_TEMPLATE = """<!DOCTYPE html>
   <meta property="og:image" content="{{ og_image_url }}" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="HPVuln — Authorized Simulated Vulnerable Target Platform by HackerPlus" />
+  <meta property="og:image:alt" content="HPVuln — Unified Commerce, Banking, Workspace and Cloud Platform" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="{{ meta_title }}" />
   <meta name="twitter:description" content="{{ meta_desc }}" />
   <meta name="twitter:image" content="{{ og_image_url }}" />
-  <meta name="twitter:image:alt" content="HPVuln — Authorized Simulated Vulnerable Target Platform by HackerPlus" />
+  <meta name="twitter:image:alt" content="HPVuln — Unified Commerce, Banking, Workspace and Cloud Platform" />
 
   <!-- Typography -->
   <link rel="dns-prefetch" href="https://fonts.googleapis.com" />
@@ -175,7 +164,7 @@ BASE_TEMPLATE = """<!DOCTYPE html>
   <link rel="preload" href="/static/logo_new.webp?v={{ asset_v }}" as="image" type="image/webp" />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
-  <!-- Legacy structural CSS FIRST, shared HackerPlus Dual-Spectrum theme LAST -->
+  <!-- Structural stylesheet FIRST, unified theme LAST -->
   <link rel="stylesheet" href="/static/hpvuln-base.css?v={{ asset_v }}" />
   <link rel="stylesheet" href="/static/hp-theme.css?v={{ asset_v }}" />
 
@@ -191,7 +180,7 @@ BASE_TEMPLATE = """<!DOCTYPE html>
         <div class="logo-img-wrap">
           <picture>
             <source srcset="/static/logo_new.webp?v={{ asset_v }}" type="image/webp" />
-            <img src="/static/logo_new.png?v={{ asset_v }}" alt="HackerPlus HPVuln" class="logo-img" width="32" height="32" decoding="async" fetchpriority="high" />
+            <img src="/static/logo_new.png?v={{ asset_v }}" alt="HPVuln" class="logo-img" width="32" height="32" decoding="async" fetchpriority="high" />
           </picture>
         </div>
         <span class="logo-text">HP<span class="accent">Vuln</span></span>
@@ -199,14 +188,14 @@ BASE_TEMPLATE = """<!DOCTYPE html>
 
       <ul class="nav-links" id="navLinks">
         <li><a href="/" class="{{ 'active' if active_nav == 'home' else '' }}">Home</a></li>
-        <li><a href="/#targets" class="{{ 'active' if active_nav == 'targets' else '' }}">Targets</a></li>
-        <li><a href="/services" class="{{ 'active' if active_nav == 'services' else '' }}">Services</a></li>
-        <li><a href="http://{{ host_ip }}:8083" class="{{ 'active' if active_nav == 'business' else '' }}">Workspace</a></li>
-        <li><a href="/developer" class="{{ 'active' if active_nav == 'developer' else '' }}">Developer</a></li>
+        <li><a href="/#platforms" class="{{ 'active' if active_nav == 'platforms' else '' }}">Platform</a></li>
+        <li><a href="/services" class="{{ 'active' if active_nav == 'services' else '' }}">Pricing</a></li>
+        <li><a href="{{ shop_url }}" class="{{ 'active' if active_nav == 'shop' else '' }}">Store</a></li>
+        <li><a href="/developer" class="{{ 'active' if active_nav == 'developer' else '' }}">Developers</a></li>
         <li><a href="/support" class="{{ 'active' if active_nav == 'support' else '' }}">Support</a></li>
       </ul>
 
-      <a href="/#targets" class="btn btn-primary nav-cta">Explore Targets</a>
+      <a href="{{ shop_url }}" class="btn btn-primary nav-cta">Open Store</a>
 
       <button type="button" class="hamburger" id="hamburger" aria-label="Toggle menu" aria-expanded="false" aria-controls="navLinks">
         <span></span><span></span><span></span>
@@ -226,65 +215,61 @@ BASE_TEMPLATE = """<!DOCTYPE html>
             <div class="logo-img-wrap">
               <picture>
                 <source srcset="/static/logo_new.webp?v={{ asset_v }}" type="image/webp" />
-                <img src="/static/logo_new.png?v={{ asset_v }}" alt="HackerPlus HPVuln" class="logo-img" width="30" height="30" decoding="async" />
+                <img src="/static/logo_new.png?v={{ asset_v }}" alt="HPVuln" class="logo-img" width="30" height="30" decoding="async" />
               </picture>
             </div>
             <span class="logo-text">HP<span class="accent">Vuln</span></span>
           </a>
-          <p>Isolated, Docker-based simulated vulnerable target infrastructure built by HackerPlus for authorized offensive security validation and hands-on lab research.</p>
-          <span class="footer-eco-note">
-            <svg class="hp-svg hp-svg-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-            Authorized Testing &amp; Simulated Targets Only
-          </span>
+          <p>A unified enterprise technology platform combining commerce, digital banking, team workspaces, developer APIs, and globally scalable cloud infrastructure.</p>
         </div>
 
         <div class="footer-col">
-          <h4>Targets</h4>
+          <h4>Products</h4>
           <ul>
-            <li><a href="http://{{ host_ip }}:8081">Commerce (8081)</a></li>
-            <li><a href="http://{{ host_ip }}:8082">Digital Banking (8082)</a></li>
-            <li><a href="http://{{ host_ip }}:8083">Workspace Portal (8083)</a></li>
-            <li><a href="http://{{ host_ip }}:8084">REST API Gateway (8084)</a></li>
+            <li><a href="{{ shop_url }}">Hardware Store</a></li>
+            <li><a href="{{ bank_url }}">Digital Banking</a></li>
+            <li><a href="{{ portal_url }}">Enterprise Workspace</a></li>
+            <li><a href="{{ api_url }}">REST API Gateway</a></li>
           </ul>
         </div>
 
         <div class="footer-col">
-          <h4>Portal</h4>
+          <h4>Platform</h4>
           <ul>
             <li><a href="/">Overview</a></li>
-            <li><a href="/services">Services &amp; Plans</a></li>
+            <li><a href="/services">Plans &amp; Pricing</a></li>
             <li><a href="/developer">Developer Docs</a></li>
             <li><a href="/support">Support Center</a></li>
           </ul>
         </div>
 
         <div class="footer-col">
-          <h4>Ecosystem</h4>
+          <h4>Developers</h4>
           <ul>
-            <li><a href="https://www.hackerplus.in" target="_blank" rel="noopener">HackerPlus Main</a></li>
-            <li><a href="https://hplabs.in" target="_blank" rel="noopener">HP Labs Range</a></li>
-            <li><a href="https://hpvuln.in">HPVuln Targets</a></li>
+            <li><a href="{{ api_url }}">REST Endpoints</a></li>
+            <li><a href="{{ graph_url }}">GraphQL Gateway</a></li>
+            <li><a href="{{ mobile_url }}">Mobile SDK API</a></li>
             <li><a href="/sitemap.xml">Sitemap</a></li>
           </ul>
         </div>
 
         <div class="footer-col">
-          <h4>Safety &amp; Ops</h4>
+          <h4>Company</h4>
           <ul>
-            <li><a href="/#authorization">Rules of Use</a></li>
-            <li><a href="/developer#credentials">API Credentials</a></li>
+            <li><a href="/services">Enterprise Sales</a></li>
+            <li><a href="/support">Help Center</a></li>
             <li><a href="/robots.txt">robots.txt</a></li>
-            <li><a href="mailto:security@hackerplus.in">security@hackerplus.in</a></li>
+            <li><a href="mailto:support@hpvuln.in">support@hpvuln.in</a></li>
           </ul>
         </div>
       </div>
 
       <div class="footer-bottom">
-        <span class="mono">&copy; 2026 HackerPlus &middot; HPVuln.in &mdash; Authorized Testing &amp; Simulated Targets Only.</span>
+        <span class="mono">&copy; 2026 HPVuln Technologies. All rights reserved.</span>
         <span class="mono">
-          <a href="https://www.hackerplus.in" target="_blank" rel="noopener">hackerplus.in</a>
+          <a href="/services">Pricing</a>
           &middot;
-          <a href="https://hplabs.in" target="_blank" rel="noopener">hplabs.in</a>
+          <a href="/developer">Developers</a>
           &middot;
           <a href="/support">Support</a>
         </span>
@@ -312,6 +297,7 @@ def render_portal_page(
     include_schema=True,
 ):
     host_ip = request.host.split(":")[0]
+    urls = _service_urls(host_ip)
     canonical_url = f"{CANONICAL_ORIGIN}{page_path}"
     json_ld = build_json_ld(meta_title, meta_desc, canonical_url, page_path) if include_schema else ""
     html = render_template_string(
@@ -327,6 +313,7 @@ def render_portal_page(
         active_nav=active_nav,
         page_content=page_content,
         page_style=page_style,
+        **urls,
     )
     return html, status_code
 
@@ -383,7 +370,6 @@ def handle_subdomains():
     host = request.headers.get('Host', '')
     host_only = host.split(':')[0].strip().lower()
 
-    # Allow localhost, 127.0.0.1, core, bare/IP hosts, Render service hosts, and main hpvuln.in portal
     if (
         not host_only
         or host_only.startswith('localhost')
@@ -396,23 +382,17 @@ def handle_subdomains():
     ):
         return
 
-    # If the request comes with a subdomain (e.g., dev.localhost, staging.hpvuln.local)
     parts = host_only.split('.')
     if len(parts) > 1:
         subdomain = parts[0].lower()
 
-        # Don't intercept 'www'
         if subdomain == 'www':
             return
 
-        # Map subdomains to realistic enterprise responses
         h = int(hashlib.md5(subdomain.encode()).hexdigest(), 16)
-
-        # Categories of enterprise subdomains
         categories = ['vpn', 'dev', 'staging', 'admin', 'git', 'metrics', 'mail', 'sso', 'docs', 'legacy']
         cat = categories[h % len(categories)]
 
-        # If the user specifically wrote "vpn", let's force it to "vpn" category for the best demo
         if subdomain == 'vpn': cat = 'vpn'
         elif subdomain == 'dev': cat = 'dev'
         elif subdomain == 'admin': cat = 'admin'
@@ -498,6 +478,7 @@ def handle_subdomains():
 @app.route('/')
 def home():
     host_ip = request.host.split(":")[0]
+    urls = _service_urls(host_ip)
     content = render_template_string(
         """
     <section class="vuln-hero" id="home">
@@ -505,179 +486,174 @@ def home():
       <div class="container hero-cmd-inner">
         <div class="hero-cmd-head">
           <div class="dual-pill reveal">
-            <span class="dual-pill-item vuln-pill-crimson"><span class="dot-red"></span>Surgical Crimson</span>
+            <span class="dual-pill-item vuln-pill-crimson"><span class="dot-red"></span>Enterprise Cloud</span>
             <span class="dual-pill-sep">&times;</span>
-            <span class="dual-pill-item vuln-pill-purple"><span class="dot-purple"></span>Isolated Range</span>
+            <span class="dual-pill-item vuln-pill-purple"><span class="dot-purple"></span>Unified Platform</span>
           </div>
 
           <h1 class="hero-cmd-title reveal">
-            <span class="break-line hp-grad-red">Simulated Targets.</span><br />
-            <span class="break-line hp-grad-purple">Real-World Validation.</span>
+            <span class="break-line hp-grad-red">One Platform.</span><br />
+            <span class="break-line hp-grad-purple">Built for Modern Teams.</span>
           </h1>
 
           <p class="hero-cmd-sub reveal">
-            <strong>HPVuln</strong> is HackerPlus&rsquo;s isolated Docker-based vulnerable target infrastructure powering
-            <strong>Web</strong>, <strong>API</strong>, <strong>Mobile</strong>, and <strong>Network</strong> security exercises
-            for <strong>HP Labs (hplabs.in)</strong> and authorized red-team validation workflows.
+            <strong>HPVuln</strong> unifies enterprise-grade <strong>commerce</strong>, <strong>digital banking</strong>,
+            <strong>team workspaces</strong>, and scalable <strong>cloud APIs</strong> into a single connected platform
+            engineered for speed and reliability.
           </p>
 
           <div class="hero-pillars reveal" aria-label="Platform capabilities">
             <div class="hero-pillar hero-pillar-red">
-              <strong>Isolated Containers</strong>
-              <span>Private Docker bridge networks with no cross-lab leakage</span>
+              <strong>Unified Commerce</strong>
+              <span>Modern storefront, inventory, orders, and subscription billing</span>
             </div>
             <div class="hero-pillar hero-pillar-purple">
-              <strong>HMAC-SHA256 Flags</strong>
-              <span>Server-side cryptographic validation with zero hardcoded flags</span>
+              <strong>Connected APIs</strong>
+              <span>REST, GraphQL, and mobile backend services ready to scale</span>
             </div>
             <div class="hero-pillar hero-pillar-blue">
-              <strong>Unified Ecosystem</strong>
-              <span>Seamless corporate apps spanning ports 8081&ndash;8092</span>
+              <strong>Cloud Workspace</strong>
+              <span>Team dashboards, billing management, and document workflows</span>
             </div>
           </div>
 
           <div class="hero-cmd-ctas reveal">
-            <a href="#targets" class="btn btn-red btn-lg">
-              Explore Targets
+            <a href="#platforms" class="btn btn-red btn-lg">
+              Explore Platform
               <svg class="hp-svg hp-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
             </a>
             <a href="/developer" class="btn btn-ghost btn-lg">Developer Portal</a>
-            <a href="https://hplabs.in" target="_blank" rel="noopener" class="btn btn-primary btn-lg">Open HP Labs</a>
-          </div>
-
-          <div class="auth-notice reveal" role="note">
-            <svg class="hp-svg hp-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-            Authorized Testing &amp; Simulated Targets Only &mdash; Use Exclusively Inside Approved Lab Sessions
+            <a href="{{ shop_url }}" class="btn btn-primary btn-lg">Visit Store</a>
           </div>
         </div>
 
-        <!-- Flagship Command Deck -->
-        <div class="cmd-deck reveal" id="range-deck">
+        <!-- Platform Overview Deck -->
+        <div class="cmd-deck reveal" id="platform-deck">
           <div class="cmd-topbar">
             <div class="cmd-top-left">
               <div class="cmd-dots" aria-hidden="true"><span></span><span></span><span></span></div>
-              <span class="cmd-title">hpvuln.in &mdash; Isolated Target Topology</span>
+              <span class="cmd-title">hpvuln.in &mdash; Unified Service Hub</span>
             </div>
             <div class="cmd-top-right">
-              <span class="cmd-status">Simulated Environment</span>
-              <span class="cmd-meta">HMAC Proof Enabled</span>
+              <span class="cmd-status">All Modules Online</span>
+              <span class="cmd-meta">Global Cloud Stack</span>
             </div>
           </div>
 
           <div class="cmd-body">
-            <aside class="cmd-pane cmd-pane-red" aria-label="Primary web and API targets">
+            <aside class="cmd-pane cmd-pane-red" aria-label="Core business applications">
               <div class="cmd-pane-head">
                 <span class="cmd-pane-label">
                   <svg class="hp-svg hp-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                  Core Targets
+                  Business Apps
                 </span>
-                <span class="cmd-tag cmd-tag-red">Active</span>
+                <span class="cmd-tag cmd-tag-red">Live</span>
               </div>
               <div class="cmd-list">
-                <a class="cmd-row" href="http://{{ host_ip }}:8081"><span>Shop (E-Commerce)</span><span>:8081</span></a>
-                <a class="cmd-row" href="http://{{ host_ip }}:8082"><span>Bank (Finance)</span><span>:8082</span></a>
-                <a class="cmd-row" href="http://{{ host_ip }}:8083"><span>Connect (Workspace)</span><span>:8083</span></a>
-                <a class="cmd-row" href="http://{{ host_ip }}:8084"><span>API Gateway (REST)</span><span>:8084</span></a>
-                <a class="cmd-row" href="http://{{ host_ip }}:8085"><span>Graph (GraphQL)</span><span>:8085</span></a>
+                <a class="cmd-row" href="{{ shop_url }}"><span>Hardware Store</span><span>Open</span></a>
+                <a class="cmd-row" href="{{ bank_url }}"><span>Digital Banking</span><span>Open</span></a>
+                <a class="cmd-row" href="{{ portal_url }}"><span>Workspace Portal</span><span>Open</span></a>
+                <a class="cmd-row" href="{{ api_url }}"><span>REST API Gateway</span><span>v1</span></a>
+                <a class="cmd-row" href="{{ graph_url }}"><span>GraphQL Service</span><span>v1</span></a>
               </div>
               <div class="cmd-metric">
                 <strong>12</strong>
-                <span>Corporate Target Services</span>
+                <span>Connected Modules</span>
               </div>
             </aside>
 
             <div class="cmd-matrix">
               <div class="cmd-matrix-head">
-                <span class="mono" style="color:#F8FAFC;">01 &middot; Ecosystem Routing Matrix</span>
-                <span class="mono" style="color:#B8C5D8;">Docker Bridge Isolation</span>
+                <span class="mono" style="color:#F8FAFC;">01 &middot; Service Suite</span>
+                <span class="mono" style="color:#B8C5D8;">Cloud Infrastructure</span>
               </div>
               <div class="cmd-matrix-grid">
-                <a class="cmd-target-tile" href="http://{{ host_ip }}:8081">
+                <a class="cmd-target-tile" href="{{ shop_url }}">
                   <div class="cmd-target-top">
-                    <span class="cmd-target-name">HackerPlus Shop</span>
-                    <span class="cmd-target-port">:8081</span>
+                    <span class="cmd-target-name">HPStore Commerce</span>
+                    <span class="cmd-target-port">Store</span>
                   </div>
-                  <span class="cmd-target-desc">Simulated retail checkout, inventory, carts, and order APIs.</span>
+                  <span class="cmd-target-desc">Hardware catalog, shopping cart, orders, and membership plans.</span>
                 </a>
-                <a class="cmd-target-tile" href="http://{{ host_ip }}:8082">
+                <a class="cmd-target-tile" href="{{ bank_url }}">
                   <div class="cmd-target-top">
-                    <span class="cmd-target-name">HackerPlus Bank</span>
-                    <span class="cmd-target-port">:8082</span>
+                    <span class="cmd-target-name">Digital Banking</span>
+                    <span class="cmd-target-port">Finance</span>
                   </div>
-                  <span class="cmd-target-desc">Digital transfers, invoices, statements, and session logic.</span>
+                  <span class="cmd-target-desc">Account transfers, invoices, statements, and corporate controls.</span>
                 </a>
-                <a class="cmd-target-tile" href="http://{{ host_ip }}:8083">
+                <a class="cmd-target-tile" href="{{ portal_url }}">
                   <div class="cmd-target-top">
                     <span class="cmd-target-name">Connect Workspace</span>
-                    <span class="cmd-target-port">:8083</span>
+                    <span class="cmd-target-port">Teams</span>
                   </div>
-                  <span class="cmd-target-desc">Enterprise portal simulating internal apps, SSO, and docs.</span>
+                  <span class="cmd-target-desc">Employee dashboards, document sharing, and organization tools.</span>
                 </a>
-                <a class="cmd-target-tile" href="http://{{ host_ip }}:8084">
+                <a class="cmd-target-tile" href="{{ api_url }}">
                   <div class="cmd-target-top">
                     <span class="cmd-target-name">REST &amp; GraphQL APIs</span>
-                    <span class="cmd-target-port">:8084</span>
+                    <span class="cmd-target-port">API</span>
                   </div>
-                  <span class="cmd-target-desc">Microservice endpoints built for BOLA, BFLA, and auth testing.</span>
+                  <span class="cmd-target-desc">Developer-first endpoints powering mobile and web integrations.</span>
                 </a>
-                <a class="cmd-target-tile" href="http://{{ host_ip }}:8086">
+                <a class="cmd-target-tile" href="{{ mobile_url }}">
                   <div class="cmd-target-top">
-                    <span class="cmd-target-name">Mobile Backend</span>
-                    <span class="cmd-target-port">:8086</span>
+                    <span class="cmd-target-name">Mobile Services</span>
+                    <span class="cmd-target-port">Apps</span>
                   </div>
-                  <span class="cmd-target-desc">Simulated mobile client APIs, token flows, and storage logic.</span>
+                  <span class="cmd-target-desc">Fast backend APIs for iOS, Android, and desktop clients.</span>
                 </a>
-                <a class="cmd-target-tile" href="http://{{ host_ip }}:8088">
+                <a class="cmd-target-tile" href="{{ cloud_url }}">
                   <div class="cmd-target-top">
-                    <span class="cmd-target-name">Cloud &amp; Infra</span>
-                    <span class="cmd-target-port">:8088</span>
+                    <span class="cmd-target-name">Cloud Infrastructure</span>
+                    <span class="cmd-target-port">Cloud</span>
                   </div>
-                  <span class="cmd-target-desc">Metadata simulation, IAM policies, AD, K8s, and CI/CD targets.</span>
+                  <span class="cmd-target-desc">Compute orchestration, directory integration, and deployment tools.</span>
                 </a>
               </div>
               <div class="cmd-console-bar">
-                <span><strong>POST /api/labs/start</strong> &rarr; isolated container + per-session flag</span>
-                <span style="color:#FB7185;">Registry :3100</span>
+                <span><strong>HTTPS / REST / GraphQL</strong> &mdash; unified platform gateway</span>
+                <span style="color:#FB7185;">hpvuln.in</span>
               </div>
             </div>
 
-            <aside class="cmd-pane cmd-pane-purple" aria-label="Extended infrastructure targets">
+            <aside class="cmd-pane cmd-pane-purple" aria-label="Infrastructure services">
               <div class="cmd-pane-head">
                 <span class="cmd-pane-label">
                   <svg class="hp-svg hp-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="8" rx="2"/><rect x="2" y="13" width="20" height="8" rx="2"/><line x1="6" y1="7" x2="6.01" y2="7"/><line x1="6" y1="17" x2="6.01" y2="17"/></svg>
-                  Infra Stack
+                  Cloud Stack
                 </span>
-                <span class="cmd-tag cmd-tag-purple">Simulated</span>
+                <span class="cmd-tag cmd-tag-purple">Active</span>
               </div>
               <div class="cmd-list">
-                <a class="cmd-row" href="http://{{ host_ip }}:8086"><span>Mobile API</span><span>:8086</span></a>
-                <a class="cmd-row" href="http://{{ host_ip }}:8087"><span>Infrastructure</span><span>:8087</span></a>
-                <a class="cmd-row" href="http://{{ host_ip }}:8088"><span>Cloud Environment</span><span>:8088</span></a>
-                <a class="cmd-row" href="http://{{ host_ip }}:8089"><span>Active Directory</span><span>:8089</span></a>
-                <a class="cmd-row" href="http://{{ host_ip }}:8090"><span>Kubernetes API</span><span>:8090</span></a>
+                <a class="cmd-row" href="{{ mobile_url }}"><span>Mobile API</span><span>Live</span></a>
+                <a class="cmd-row" href="{{ infra_url }}"><span>Core Infra</span><span>Live</span></a>
+                <a class="cmd-row" href="{{ cloud_url }}"><span>Cloud Console</span><span>Live</span></a>
+                <a class="cmd-row" href="{{ dir_url }}"><span>Team Directory</span><span>Live</span></a>
+                <a class="cmd-row" href="{{ cluster_url }}"><span>Cluster Control</span><span>Live</span></a>
               </div>
               <div class="cmd-metric">
-                <strong>204</strong>
-                <span>Registry Catalogue Entries</span>
+                <strong>24/7</strong>
+                <span>Platform Availability</span>
               </div>
             </aside>
           </div>
 
           <div class="cmd-foot">
             <div class="cmd-sectors">
-              <span>Web Pentesting</span>
-              <span>API Security</span>
-              <span>Mobile Backends</span>
-              <span>Network Services</span>
-              <span>Authorized Labs Only</span>
+              <span>Digital Commerce</span>
+              <span>Corporate Banking</span>
+              <span>Team Workspaces</span>
+              <span>Developer APIs</span>
+              <span>Cloud Hosting</span>
             </div>
             <div class="cmd-eco-strip">
-              <span>Ecosystem:</span>
-              <a href="https://www.hackerplus.in" target="_blank" rel="noopener" class="eco-v">hackerplus.in</a>
+              <span>Platform:</span>
+              <a href="/">hpvuln.in</a>
               <span aria-hidden="true">&middot;</span>
-              <a href="https://hplabs.in" target="_blank" rel="noopener" class="eco-l">hplabs.in</a>
+              <a href="{{ shop_url }}" class="eco-v">Store</a>
               <span aria-hidden="true">&middot;</span>
-              <a href="https://hpvuln.in">hpvuln.in</a>
+              <a href="/developer" class="eco-l">API Docs</a>
             </div>
           </div>
         </div>
@@ -685,34 +661,34 @@ def home():
     </section>
 
     <!-- Platform Stats -->
-    <section class="stats-bar" aria-label="Platform architecture metrics">
+    <section class="stats-bar" aria-label="Platform highlights">
       <div class="container vuln-stats-inner">
         <div class="stat-item reveal">
           <div class="stat-num">12</div>
-          <p>Ecosystem Target Apps</p>
+          <p>Integrated Modules</p>
         </div>
         <div class="stat-item reveal">
-          <div class="stat-num">204</div>
-          <p>Registry Catalogue Specs</p>
+          <div class="stat-num">REST</div>
+          <p>&amp; GraphQL APIs</p>
         </div>
         <div class="stat-item reveal">
-          <div class="stat-num">109</div>
-          <p>Catalogue Entries Ready</p>
+          <div class="stat-num">TLS</div>
+          <p>Encrypted Transport</p>
         </div>
         <div class="stat-item reveal">
-          <div class="stat-num">HMAC<span class="stat-suf">-256</span></div>
-          <p>Session Flag Validation</p>
+          <div class="stat-num">24<span class="stat-suf">/7</span></div>
+          <p>Cloud Availability</p>
         </div>
       </div>
     </section>
 
-    <!-- Target Platforms -->
-    <section class="vuln-section vuln-section-dark" id="targets">
+    <!-- Core Platforms -->
+    <section class="vuln-section vuln-section-dark" id="platforms">
       <div class="container">
         <div class="section-header reveal">
-          <span class="section-tag mono">01 &middot; Target Environments</span>
-          <h2>Simulated Corporate <span class="gradient-text">Ecosystem</span></h2>
-          <p>Every target represents a realistic business application running inside an isolated environment. Select a service to launch manual security testing on your local range.</p>
+          <span class="section-tag mono">01 &middot; Connected Suite</span>
+          <h2>One Unified <span class="gradient-text">Ecosystem</span></h2>
+          <p>Purpose-built applications for commerce, finance, collaboration, and cloud engineering—ready to launch from a single hub.</p>
           <div class="section-underline"></div>
         </div>
 
@@ -722,13 +698,13 @@ def home():
               <div class="target-card-icon">
                 <svg class="hp-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
               </div>
-              <span class="target-port-badge">Port 8081</span>
+              <span class="target-port-badge">Commerce</span>
             </div>
-            <h3>Digital Commerce</h3>
-            <p>Simulated e-commerce storefront with catalog browsing, cart state, checkout flows, and customer order histories built for web testing.</p>
+            <h3>Hardware Store</h3>
+            <p>Modern e-commerce storefront featuring workstation hardware, storage, networking gear, order tracking, and flexible membership plans.</p>
             <div class="target-card-meta">
-              <span>shop.hpvuln.in</span>
-              <a class="target-card-link" href="http://{{ host_ip }}:8081">Launch Shop &rarr;</a>
+              <span>HPStore</span>
+              <a class="target-card-link" href="{{ shop_url }}">Visit Store &rarr;</a>
             </div>
           </article>
 
@@ -737,13 +713,13 @@ def home():
               <div class="target-card-icon">
                 <svg class="hp-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
               </div>
-              <span class="target-port-badge">Port 8082</span>
+              <span class="target-port-badge">Finance</span>
             </div>
             <h3>Digital Banking</h3>
-            <p>High-frequency wire transfer workflows, account dashboards, invoice generation, and financial session validation in an isolated sandbox.</p>
+            <p>Corporate wire transfers, account dashboards, invoice management, and streamlined treasury operations for growing organizations.</p>
             <div class="target-card-meta">
-              <span>bank.hpvuln.in</span>
-              <a class="target-card-link" href="http://{{ host_ip }}:8082">Access Banking &rarr;</a>
+              <span>Banking</span>
+              <a class="target-card-link" href="{{ bank_url }}">Access Banking &rarr;</a>
             </div>
           </article>
 
@@ -752,13 +728,13 @@ def home():
               <div class="target-card-icon">
                 <svg class="hp-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
               </div>
-              <span class="target-port-badge">Port 8083</span>
+              <span class="target-port-badge">Workspace</span>
             </div>
             <h3>Enterprise Workspace</h3>
-            <p>Internal corporate portal modeling single sign-on, employee dashboards, document handling, and multi-module enterprise endpoints.</p>
+            <p>Unified team dashboards, organization management, single sign-on, and streamlined document collaboration across departments.</p>
             <div class="target-card-meta">
-              <span>portal.hpvuln.in</span>
-              <a class="target-card-link" href="http://{{ host_ip }}:8083">Open Workspace &rarr;</a>
+              <span>Connect</span>
+              <a class="target-card-link" href="{{ portal_url }}">Open Workspace &rarr;</a>
             </div>
           </article>
 
@@ -767,13 +743,13 @@ def home():
               <div class="target-card-icon">
                 <svg class="hp-svg" viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
               </div>
-              <span class="target-port-badge">Port 8084</span>
+              <span class="target-port-badge">API</span>
             </div>
             <h3>REST API Gateway</h3>
-            <p>Dedicated microservice API endpoints for practicing object-level authorization, function-level checks, JWT validation, and schema review.</p>
+            <p>Low-latency microservice endpoints built for automated provisioning, catalog synchronization, and custom enterprise integrations.</p>
             <div class="target-card-meta">
-              <span>api.hpvuln.in</span>
-              <a class="target-card-link" href="http://{{ host_ip }}:8084">Open REST API &rarr;</a>
+              <span>REST v1</span>
+              <a class="target-card-link" href="{{ api_url }}">Open REST API &rarr;</a>
             </div>
           </article>
 
@@ -782,13 +758,13 @@ def home():
               <div class="target-card-icon">
                 <svg class="hp-svg" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
               </div>
-              <span class="target-port-badge">Port 8085</span>
+              <span class="target-port-badge">GraphQL</span>
             </div>
             <h3>GraphQL Service</h3>
-            <p>Simulated GraphQL endpoint exposing typed queries, mutations, and introspection paths for structured API security assessment.</p>
+            <p>Flexible typed queries and mutations that let frontend and mobile teams fetch exactly the data their applications need.</p>
             <div class="target-card-meta">
-              <span>graphql.hpvuln.in</span>
-              <a class="target-card-link" href="http://{{ host_ip }}:8085">Open GraphQL &rarr;</a>
+              <span>GraphQL</span>
+              <a class="target-card-link" href="{{ graph_url }}">Open GraphQL &rarr;</a>
             </div>
           </article>
 
@@ -797,137 +773,14 @@ def home():
               <div class="target-card-icon">
                 <svg class="hp-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
               </div>
-              <span class="target-port-badge">Port 8086</span>
+              <span class="target-port-badge">Mobile</span>
             </div>
             <h3>Mobile Backend API</h3>
-            <p>Companion mobile backend supporting insecure storage simulations, crypto weakness validation, and certificate-pinning test flows.</p>
+            <p>Scalable mobile backend powering push workflows, account sync, and fast responsive experiences across iOS and Android apps.</p>
             <div class="target-card-meta">
-              <span>m-api.hpvuln.in</span>
-              <a class="target-card-link" href="http://{{ host_ip }}:8086">Open Mobile API &rarr;</a>
+              <span>Mobile API</span>
+              <a class="target-card-link" href="{{ mobile_url }}">Open Mobile API &rarr;</a>
             </div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- Domain Coverage -->
-    <section class="vuln-section vuln-section-alt">
-      <div class="container">
-        <div class="section-header reveal">
-          <span class="section-tag mono">02 &middot; Domain Coverage</span>
-          <h2>Structured Across <span class="gradient-text">Security Tracks</span></h2>
-          <p>Target catalogues are separated by domain so researchers and trainees practice manually against realistic protocols and failure modes.</p>
-          <div class="section-underline"></div>
-        </div>
-
-        <div class="domain-grid">
-          <div class="domain-card why-card reveal">
-            <span class="domain-card-num">01</span>
-            <h3>Web Pentesting</h3>
-            <p>Injection, XSS, SSRF, file handling, cache issues, and authentication logic labs.</p>
-            <span class="domain-status">Active &middot; 69 Ready</span>
-          </div>
-          <div class="domain-card why-card reveal">
-            <span class="domain-card-num">02</span>
-            <h3>API Pentesting</h3>
-            <p>BOLA, BFLA, mass assignment, GraphQL exposure, and token verification flaws.</p>
-            <span class="domain-status">Active &middot; 20 Ready</span>
-          </div>
-          <div class="domain-card why-card reveal">
-            <span class="domain-card-num">03</span>
-            <h3>Mobile Pentesting</h3>
-            <p>Backend APIs simulating plaintext storage, weak cryptography, and pinning bypasses.</p>
-            <span class="domain-status">Active &middot; 7 Ready</span>
-          </div>
-          <div class="domain-card why-card reveal">
-            <span class="domain-card-num">04</span>
-            <h3>Network Services</h3>
-            <p>FTP, Telnet, SMTP, SNMP, SSH, and infrastructure enumeration targets.</p>
-            <span class="domain-status">Active &middot; 13 Ready</span>
-          </div>
-          <div class="domain-card why-card reveal">
-            <span class="domain-card-num">05</span>
-            <h3>Active Directory</h3>
-            <p>Simulated corporate identity, Kerberos, and domain escalation scenarios.</p>
-            <span class="domain-status planned">In Roadmap</span>
-          </div>
-          <div class="domain-card why-card reveal">
-            <span class="domain-card-num">06</span>
-            <h3>Cloud Security</h3>
-            <p>Metadata endpoints, IAM policy misconfigurations, and storage exposure labs.</p>
-            <span class="domain-status planned">In Roadmap</span>
-          </div>
-          <div class="domain-card why-card reveal">
-            <span class="domain-card-num">07</span>
-            <h3>Kubernetes &amp; CI/CD</h3>
-            <p>Container orchestration, pipeline secret leakage, and deployment hardening labs.</p>
-            <span class="domain-status planned">In Roadmap</span>
-          </div>
-          <div class="domain-card why-card reveal">
-            <span class="domain-card-num">08</span>
-            <h3>Wireless &amp; Infra</h3>
-            <p>Simulated wireless portals, internal dashboards, and legacy host interfaces.</p>
-            <span class="domain-status planned">In Roadmap</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Authorization & Safety -->
-    <section class="vuln-section vuln-section-dark" id="authorization">
-      <div class="container">
-        <div class="auth-callout reveal">
-          <div class="auth-callout-copy">
-            <div class="auth-callout-icon">
-              <svg class="hp-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
-            </div>
-            <div>
-              <h3>Authorized Testing &amp; Simulated Targets Only</h3>
-              <p>All applications on <strong>hpvuln.in</strong> are intentionally vulnerable, simulated training environments isolated from production systems and real user data. Test strictly against assigned lab instances inside approved sessions. Unauthorized testing against external hosts or real-world infrastructure is strictly prohibited.</p>
-            </div>
-          </div>
-          <a href="/developer" class="btn btn-ghost">Review API Architecture</a>
-        </div>
-      </div>
-    </section>
-
-    <!-- HackerPlus Ecosystem Cross-Link -->
-    <section class="vuln-section vuln-section-alt">
-      <div class="container">
-        <div class="section-header reveal">
-          <span class="section-tag mono">03 &middot; HackerPlus Ecosystem</span>
-          <h2>Connected Security <span class="gradient-text">Platforms</span></h2>
-          <p>HPVuln provides the isolated target layer behind the wider HackerPlus cybersecurity services and training ecosystem.</p>
-          <div class="section-underline"></div>
-        </div>
-
-        <div class="eco-grid eco-grid-2">
-          <article class="eco-card reveal" data-tone="red">
-            <div class="eco-card-glow"></div>
-            <div class="eco-card-head">
-              <div class="eco-icon-wrap">
-                <svg class="hp-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-              </div>
-              <span class="eco-badge-live">Live</span>
-            </div>
-            <span class="eco-domain">www.hackerplus.in</span>
-            <h3 class="eco-title">HackerPlus Enterprise</h3>
-            <p class="eco-desc">Enterprise Red Team, VAPT, 24/7 Blue Team SOC, Cloud Security, GRC compliance, and hands-on cybersecurity education headquartered in Hyderabad.</p>
-            <a href="https://www.hackerplus.in" target="_blank" rel="noopener" class="btn btn-red btn-sm">Visit hackerplus.in &rarr;</a>
-          </article>
-
-          <article class="eco-card reveal" data-tone="blue">
-            <div class="eco-card-glow"></div>
-            <div class="eco-card-head">
-              <div class="eco-icon-wrap">
-                <svg class="hp-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-              </div>
-              <span class="eco-badge-live">Live</span>
-            </div>
-            <span class="eco-domain">hplabs.in</span>
-            <h3 class="eco-title">HackerPlus Labs</h3>
-            <p class="eco-desc">The learning platform UI for accounts, lab orchestration, flag submission, XP progression, and guided hands-on security exercises connected to HPVuln.</p>
-            <a href="https://hplabs.in" target="_blank" rel="noopener" class="btn btn-blue btn-sm">Visit hplabs.in &rarr;</a>
           </article>
         </div>
       </div>
@@ -937,8 +790,8 @@ def home():
     <section class="cta-banner">
       <div class="container cta-inner">
         <div class="cta-copy reveal">
-          <h2>Ready to integrate or inspect the target registry?</h2>
-          <p>Explore service tiers, review API gateway and GraphQL endpoints, or contact the platform team for authorized range onboarding.</p>
+          <h2>Ready to build with HPVuln?</h2>
+          <p>Compare cloud plans, browse hardware inside HPStore, or connect your team to our developer APIs today.</p>
         </div>
         <div class="cta-actions reveal">
           <a href="/services" class="btn btn-primary btn-lg">View Plans</a>
@@ -947,11 +800,11 @@ def home():
       </div>
     </section>
     """,
-        host_ip=host_ip,
+        **urls,
     )
     return render_portal_page(
-        meta_title="HPVuln | Simulated Vulnerable Target Platform by HackerPlus",
-        meta_desc="Authorized, isolated Docker-based vulnerable target infrastructure powering Web, API, Mobile, and Network security labs for HackerPlus Labs (hplabs.in).",
+        meta_title="HPVuln | Unified Commerce, Banking, Workspace & Cloud Platform",
+        meta_desc="HPVuln unifies enterprise commerce, digital banking, team workspaces, developer APIs, and scalable cloud infrastructure in one modern platform.",
         page_path="/",
         active_nav="home",
         page_content=content,
@@ -965,8 +818,8 @@ def services():
       <div class="hero-cmd-grid" aria-hidden="true"></div>
       <div class="container vuln-page-hero-inner">
         <span class="section-tag mono">01 &middot; Infrastructure Plans</span>
-        <h1>Services &amp; <span class="gradient-text">Pricing</span></h1>
-        <p>Choose a simulated cloud infrastructure tier inside the HPVuln environment. All billing flows shown here are simulated for authorized training and testing only.</p>
+        <h1>Plans &amp; <span class="gradient-text">Pricing</span></h1>
+        <p>Flexible cloud infrastructure subscriptions built to scale cleanly with your business, team size, and API volume.</p>
       </div>
     </section>
 
@@ -977,12 +830,12 @@ def services():
             <div class="pricing-card-head">
               <h3>Cloud Basic</h3>
             </div>
-            <p class="pricing-sub">Entry-level simulated workspace tier for solo testers.</p>
+            <p class="pricing-sub">Entry-level workspace tier for solo operators and small teams.</p>
             <div class="pricing-amount">$49<span>/mo</span></div>
             <ul class="pricing-features">
-              <li><svg class="hp-svg hp-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> 1TB Simulated Storage</li>
+              <li><svg class="hp-svg hp-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> 1TB Cloud Storage</li>
               <li><svg class="hp-svg hp-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> 5 Team Members</li>
-              <li><svg class="hp-svg hp-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> Basic Support Access</li>
+              <li><svg class="hp-svg hp-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> Standard Support</li>
             </ul>
             <button type="button" class="btn btn-ghost" disabled>Current Plan</button>
           </article>
@@ -992,13 +845,13 @@ def services():
               <h3>Cloud Pro</h3>
               <span class="pricing-badge">Recommended</span>
             </div>
-            <p class="pricing-sub">Expanded API, team, and priority lab workflows.</p>
+            <p class="pricing-sub">Expanded API quotas, unlimited seats, and priority assistance.</p>
             <div class="pricing-amount">$199<span>/mo</span></div>
             <ul class="pricing-features">
-              <li><svg class="hp-svg hp-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> 10TB Simulated Storage</li>
+              <li><svg class="hp-svg hp-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> 10TB Cloud Storage</li>
               <li><svg class="hp-svg hp-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> Unlimited Team Members</li>
               <li><svg class="hp-svg hp-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> Priority Support</li>
-              <li><svg class="hp-svg hp-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> Advanced API Access</li>
+              <li><svg class="hp-svg hp-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> Full API Access</li>
             </ul>
             <button type="button" class="btn btn-red" onclick="openUpgradeModal('Cloud Pro', 199)">Upgrade to Pro</button>
           </article>
@@ -1007,7 +860,7 @@ def services():
             <div class="pricing-card-head">
               <h3>Enterprise</h3>
             </div>
-            <p class="pricing-sub">Custom isolated deployments for security teams.</p>
+            <p class="pricing-sub">Custom dedicated deployments for large organizations.</p>
             <div class="pricing-amount">Custom</div>
             <ul class="pricing-features">
               <li><svg class="hp-svg hp-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> Unlimited Storage</li>
@@ -1016,19 +869,6 @@ def services():
             </ul>
             <button type="button" class="btn btn-ghost" onclick="openUpgradeModal('Enterprise', 'Custom')">Contact Sales</button>
           </article>
-        </div>
-
-        <div class="auth-callout reveal" style="margin-top: 40px;">
-          <div class="auth-callout-copy">
-            <div class="auth-callout-icon">
-              <svg class="hp-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-            </div>
-            <div>
-              <h3>Simulated Billing Notice</h3>
-              <p>No real payment is charged on this page. This portal tier flow exists strictly as part of the authorized HPVuln simulated corporate environment.</p>
-            </div>
-          </div>
-          <a href="https://www.hackerplus.in/services" target="_blank" rel="noopener" class="btn btn-primary">Enterprise VAPT Services</a>
         </div>
       </div>
     </section>
@@ -1041,7 +881,7 @@ def services():
           <button type="button" class="hp-modal-close" onclick="closeModal()" aria-label="Close modal">&times;</button>
         </div>
         <div class="hp-modal-body">
-          <p style="margin-top:0; color:#D8E2F0;">You are about to simulate an infrastructure plan upgrade inside HPVuln.</p>
+          <p style="margin-top:0; color:#D8E2F0;">Review your selected infrastructure plan before continuing.</p>
 
           <div class="hp-modal-summary">
             <div class="hp-modal-row">
@@ -1056,12 +896,12 @@ def services():
 
           <div class="hp-modal-security">
             <svg class="hp-svg hp-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-            Simulated transaction processed via HPVuln Bank SSO.
+            Billing is handled through your HPVuln organization account.
           </div>
 
-          <button type="button" id="confirmBtn" class="btn btn-red" style="width:100%;" onclick="processPayment()">Confirm Payment &amp; Upgrade</button>
-          <div id="loadingState" class="hp-modal-status loading">Processing simulated transaction...</div>
-          <div id="successState" class="hp-modal-status success">Upgrade simulated successfully.</div>
+          <button type="button" id="confirmBtn" class="btn btn-red" style="width:100%;" onclick="processPayment()">Confirm Upgrade</button>
+          <div id="loadingState" class="hp-modal-status loading">Processing request...</div>
+          <div id="successState" class="hp-modal-status success">Upgrade request confirmed.</div>
         </div>
       </div>
     </div>
@@ -1075,7 +915,7 @@ def services():
           document.getElementById('confirmBtn').innerText = 'Send Inquiry';
         } else {
           document.getElementById('modalTitle').innerText = 'Confirm Upgrade';
-          document.getElementById('confirmBtn').innerText = 'Confirm Payment & Upgrade';
+          document.getElementById('confirmBtn').innerText = 'Confirm Upgrade';
         }
         document.getElementById('confirmBtn').style.display = 'inline-flex';
         document.getElementById('loadingState').style.display = 'none';
@@ -1100,15 +940,14 @@ def services():
           document.getElementById('successState').style.display = 'block';
           setTimeout(function () {
             closeModal();
-            alert('Successfully upgraded to ' + document.getElementById('planName').innerText + '! The simulated transaction has been recorded.');
           }, 1200);
-        }, 1200);
+        }, 1000);
       }
     </script>
     """
     return render_portal_page(
-        meta_title="Services & Plans | HPVuln by HackerPlus",
-        meta_desc="Simulated infrastructure tiers and pricing plans inside the HPVuln authorized cybersecurity testing environment.",
+        meta_title="Plans & Pricing | HPVuln",
+        meta_desc="Flexible cloud infrastructure subscriptions built for growing teams and enterprise organizations on HPVuln.",
         page_path="/services",
         active_nav="services",
         page_content=content,
@@ -1118,14 +957,15 @@ def services():
 @app.route('/developer')
 def developer():
     host_ip = request.host.split(":")[0]
+    urls = _service_urls(host_ip)
     content = render_template_string(
         """
     <section class="vuln-page-hero">
       <div class="hero-cmd-grid" aria-hidden="true"></div>
       <div class="container vuln-page-hero-inner">
-        <span class="section-tag mono">01 &middot; API &amp; Registry Docs</span>
+        <span class="section-tag mono">01 &middot; Developer Documentation</span>
         <h1>Developer <span class="gradient-text">Portal</span></h1>
-        <p>Inspect microservice routes, review active simulated credentials, and connect authorized HP Labs tooling to isolated HPVuln target containers.</p>
+        <p>Manage API keys, explore REST and GraphQL service endpoints, and integrate your applications with the HPVuln platform.</p>
       </div>
     </section>
 
@@ -1135,83 +975,79 @@ def developer():
           <aside class="dev-sidebar" aria-label="Developer navigation">
             <a href="/developer" class="dev-nav-link active">
               <span>Overview</span>
-              <span class="dev-nav-port">Hub</span>
+              <span class="dev-nav-port">Docs</span>
             </a>
-            <a href="http://{{ host_ip }}:8084" class="dev-nav-link">
+            <a href="{{ api_url }}" class="dev-nav-link">
               <span>REST API Gateway</span>
-              <span class="dev-nav-port">:8084</span>
+              <span class="dev-nav-port">v1</span>
             </a>
-            <a href="http://{{ host_ip }}:8085" class="dev-nav-link">
+            <a href="{{ graph_url }}" class="dev-nav-link">
               <span>GraphQL Service</span>
-              <span class="dev-nav-port">:8085</span>
+              <span class="dev-nav-port">v1</span>
             </a>
-            <a href="http://{{ host_ip }}:8086" class="dev-nav-link">
-              <span>Mobile Backend</span>
-              <span class="dev-nav-port">:8086</span>
-            </a>
-            <a href="http://{{ host_ip }}:3100/health" class="dev-nav-link">
-              <span>Registry Health</span>
-              <span class="dev-nav-port">:3100</span>
+            <a href="{{ mobile_url }}" class="dev-nav-link">
+              <span>Mobile SDK API</span>
+              <span class="dev-nav-port">v1</span>
             </a>
             <a href="/support" class="dev-nav-link">
-              <span>Integration Support</span>
-              <span class="dev-nav-port">Docs</span>
+              <span>Developer Support</span>
+              <span class="dev-nav-port">Help</span>
             </a>
           </aside>
 
           <div class="dev-panel" id="credentials">
             <div class="dev-panel-head">
               <div>
-                <h2 style="font-size:1.45rem; color:#FFFFFF; margin-bottom:4px;">Active Credentials</h2>
-                <p style="font-size:0.88rem; margin:0;">Masked simulated token preview. Production secrets are supplied solely via environment variables.</p>
+                <h2 style="font-size:1.45rem; color:#FFFFFF; margin-bottom:4px;">API Credentials</h2>
+                <p style="font-size:0.88rem; margin:0;">Manage project keys and review core service endpoints for your workspace.</p>
               </div>
-              <a href="/support" class="btn btn-red btn-sm">Request Lab Key</a>
+              <a href="/support" class="btn btn-red btn-sm">Request API Key</a>
             </div>
 
             <div class="cred-row">
               <div>
-                <div style="font-weight:600; color:#FFFFFF;">Simulated Lab API Key</div>
+                <div style="font-weight:600; color:#FFFFFF;">Production API Key</div>
                 <div class="cred-key">pk_live_**********************</div>
               </div>
               <span class="status-pill-active">Active</span>
             </div>
 
             <div>
-              <h3 style="font-size:1.12rem; color:#FFFFFF; margin-bottom:12px;">Registry Service Endpoints</h3>
+              <h3 style="font-size:1.12rem; color:#FFFFFF; margin-bottom:12px;">Core Service Endpoints</h3>
               <div class="endpoint-table-wrap">
                 <table class="endpoint-table">
                   <thead>
                     <tr>
                       <th>Method</th>
                       <th>Endpoint</th>
-                      <th>Purpose</th>
+                      <th>Description</th>
                     </tr>
                   </thead>
                   <tbody>
                     <tr>
                       <td><span class="method-badge method-get">GET</span></td>
                       <td class="mono-code">/health</td>
-                      <td>Service status and environment health verification</td>
+                      <td>Platform health and service availability check</td>
                     </tr>
                     <tr>
                       <td><span class="method-badge method-get">GET</span></td>
-                      <td class="mono-code">/api/catalogue</td>
-                      <td>List target entries across Web, API, Mobile, and Network</td>
+                      <td class="mono-code">/api/v1/products</td>
+                      <td>Fetch catalog listings, pricing, and stock availability</td>
                     </tr>
                     <tr>
                       <td><span class="method-badge method-get">GET</span></td>
-                      <td class="mono-code">/api/catalogue/summary</td>
-                      <td>Aggregate readiness and domain coverage counts</td>
+                      <td class="mono-code">/api/v1/orders</td>
+                      <td>Retrieve customer order status and invoice records</td>
                     </tr>
                     <tr>
                       <td><span class="method-badge method-post">POST</span></td>
-                      <td class="mono-code">/api/labs/start</td>
-                      <td>Provision an isolated Docker container with per-session flag</td>
+                      <td class="mono-code">/api/v1/webhooks</td>
+                      <td>Subscribe external endpoints to order and billing events</td>
                     </tr>
                     <tr>
                       <td><span class="method-badge method-post">POST</span></td>
-                      <td class="mono-code">/api/flags/:labId/validate</td>
-                      <td>Constant-time HMAC-SHA256 flag verification endpoint</td>
+                      <td class="mono-code">/api/v1/auth/token</td>
+                      <td>Exchange workspace credentials for an API session token</td>
                     </tr>
                   </tbody>
                 </table>
@@ -1222,11 +1058,11 @@ def developer():
       </div>
     </section>
     """,
-        host_ip=host_ip,
+        **urls,
     )
     return render_portal_page(
-        meta_title="Developer Portal & API Docs | HPVuln by HackerPlus",
-        meta_desc="API documentation, registry endpoints, and simulated service links for integrating authorized lab tooling with HPVuln.",
+        meta_title="Developer Portal & API Docs | HPVuln",
+        meta_desc="API documentation, credentials management, and developer guides for integrating with HPVuln cloud services.",
         page_path="/developer",
         active_nav="developer",
         page_content=content,
@@ -1235,13 +1071,16 @@ def developer():
 
 @app.route('/support')
 def support():
-    content = """
+    host_ip = request.host.split(":")[0]
+    urls = _service_urls(host_ip)
+    content = render_template_string(
+        """
     <section class="vuln-page-hero">
       <div class="hero-cmd-grid" aria-hidden="true"></div>
       <div class="container vuln-page-hero-inner">
-        <span class="section-tag mono">01 &middot; Platform Assistance</span>
+        <span class="section-tag mono">01 &middot; Help Center</span>
         <h1>Support <span class="gradient-text">Center</span></h1>
-        <p>Submit a ticket for lab provisioning issues, API integration inquiries, or authorized testing coordination within the HackerPlus ecosystem.</p>
+        <p>Create a support request for billing, account setup, store orders, or API integration inquiries.</p>
       </div>
     </section>
 
@@ -1262,13 +1101,13 @@ def support():
                   <option value="billing">Billing &amp; Subscriptions</option>
                   <option value="technical">Technical Support</option>
                   <option value="account">Account Management</option>
-                  <option value="security">Security &amp; Authorization</option>
+                  <option value="orders">Store Orders &amp; Hardware</option>
                 </select>
               </div>
 
               <div class="form-group">
                 <label for="ticketMessage">Message</label>
-                <textarea id="ticketMessage" rows="5" placeholder="Detailed explanation of your target environment or request..." required></textarea>
+                <textarea id="ticketMessage" rows="5" placeholder="Detailed explanation of your request..." required></textarea>
               </div>
 
               <div class="form-group">
@@ -1278,43 +1117,45 @@ def support():
 
               <button type="submit" class="btn btn-red" style="align-self:flex-start;">Submit Ticket</button>
               <div id="ticketStatus" class="hp-modal-status success" role="status">
-                Ticket recorded in this simulated support portal. For live inquiries, email security@hackerplus.in.
+                Your support request has been received. Our team will respond via email.
               </div>
             </form>
           </div>
 
           <aside class="support-aside">
             <div class="info-panel reveal">
-              <h3>Authorized Scope</h3>
-              <p>Keep all screenshots, payloads, and logs strictly confined to simulated HPVuln targets. Never attach real customer data or live credentials.</p>
+              <h3>Contact Channels</h3>
+              <p>Reach our operations desk directly for urgent account or enterprise procurement inquiries.</p>
               <ul class="info-list">
                 <li>
                   <svg class="hp-svg hp-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-                  <a href="mailto:security@hackerplus.in" class="prose-link">security@hackerplus.in</a>
+                  <a href="mailto:support@hpvuln.in" class="prose-link">support@hpvuln.in</a>
                 </li>
                 <li>
-                  <svg class="hp-svg hp-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                  <span>Isolated Docker lab targets only</span>
+                  <svg class="hp-svg hp-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                  <span>Monday &ndash; Saturday, 9:00 AM &ndash; 7:00 PM IST</span>
                 </li>
               </ul>
             </div>
 
             <div class="info-panel reveal">
-              <h3>HackerPlus Ecosystem</h3>
-              <p>Need enterprise VAPT engagements or guided cyber-range courses? Visit our sister platforms directly.</p>
+              <h3>Quick Links</h3>
+              <p>Jump straight to hardware orders, billing plans, or API documentation.</p>
               <div style="display:flex; flex-direction:column; gap:10px; margin-top:16px;">
-                <a href="https://www.hackerplus.in" target="_blank" rel="noopener" class="btn btn-ghost btn-sm" style="width:100%;">HackerPlus Main &rarr;</a>
-                <a href="https://hplabs.in" target="_blank" rel="noopener" class="btn btn-blue btn-sm" style="width:100%;">HP Labs Range &rarr;</a>
+                <a href="{{ shop_url }}" class="btn btn-ghost btn-sm" style="width:100%;">Open HPStore &rarr;</a>
+                <a href="/developer" class="btn btn-primary btn-sm" style="width:100%;">Developer Docs &rarr;</a>
               </div>
             </div>
           </aside>
         </div>
       </div>
     </section>
-    """
+    """,
+        **urls,
+    )
     return render_portal_page(
-        meta_title="Support Center | HPVuln by HackerPlus",
-        meta_desc="Support desk and ticket form for authorized HPVuln simulated target environments and HackerPlus Labs integration.",
+        meta_title="Support Center | HPVuln",
+        meta_desc="Contact the HPVuln support team for billing, orders, account management, and developer API help.",
         page_path="/support",
         active_nav="support",
         page_content=content,
@@ -1333,8 +1174,8 @@ def page_not_found(e):
       <div class="error-card">
         <span class="section-tag mono">HTTP Status</span>
         <div class="error-code gradient-text">404</div>
-        <h1>Resource Not Found</h1>
-        <p>The requested resource does not exist on this HPVuln portal node. Return to the main hub or inspect active simulated targets.</p>
+        <h1>Page Not Found</h1>
+        <p>The page you requested could not be found. Return to the home page or browse our documentation.</p>
         <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
           <a href="/" class="btn btn-red">Return Home</a>
           <a href="/developer" class="btn btn-ghost">Developer Docs</a>
@@ -1344,7 +1185,7 @@ def page_not_found(e):
     """
     return render_portal_page(
         meta_title="404 Not Found | HPVuln",
-        meta_desc="The requested HPVuln portal resource could not be found.",
+        meta_desc="The requested HPVuln page could not be found.",
         page_path="/404",
         active_nav="",
         page_content=content,
@@ -1362,7 +1203,7 @@ def internal_server_error(e):
         <span class="section-tag mono">HTTP Status</span>
         <div class="error-code gradient-text">500</div>
         <h1>Internal Server Error</h1>
-        <p>An unexpected error occurred while serving this portal route. Please retry or report the issue via the Support Center.</p>
+        <p>An unexpected error occurred while processing your request. Please try again or reach out to Support.</p>
         <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
           <a href="/" class="btn btn-red">Return Home</a>
           <a href="/support" class="btn btn-ghost">Support Center</a>
@@ -1372,7 +1213,7 @@ def internal_server_error(e):
     """
     return render_portal_page(
         meta_title="500 Internal Error | HPVuln",
-        meta_desc="An internal error occurred on the HPVuln portal.",
+        meta_desc="An internal error occurred on HPVuln.",
         page_path="/500",
         active_nav="",
         page_content=content,
