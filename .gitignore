@@ -1,8 +1,12 @@
 node_modules/
 dist/
 .env
+*.env
 *.env.local
+ecosystem/.env
 *.log
+build_log.txt
+up_log.txt
 .DS_Store
 coverage/
 .nyc_output/
@@ -10,3 +14,8 @@ coverage/
 
 __pycache__/
 *.pyc
+*.db
+*.db-wal
+*.db-shm
+_local_data/
+.shop_secret_key

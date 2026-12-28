@@ -5,6 +5,9 @@ services:
       - "80:80"
     networks:
       - hpvuln_network
+    environment:
+      - HPVULN_PROOF_SECRET=${HPVULN_PROOF_SECRET:-}
+      - HP_SERVER_BANNER=nginx/1.2
     restart: always
 
   shop:
@@ -17,6 +20,8 @@ services:
       - hpvuln_network
     environment:
       - LAB_FLAG=HPVULN{shop_local_test_flag_9982}
+      - HPVULN_PROOF_SECRET=${HPVULN_PROOF_SECRET:-}
+      - HP_SERVER_BANNER=nginx/1.2
     restart: always
 
   bank:
@@ -29,6 +34,8 @@ services:
       - hpvuln_network
     environment:
       - LAB_FLAG=HPVULN{bank_race_condition_flag_8412}
+      - HPVULN_PROOF_SECRET=${HPVULN_PROOF_SECRET:-}
+      - HP_SERVER_BANNER=nginx/1.2
     restart: always
 
   portal:
@@ -41,6 +48,8 @@ services:
       - hpvuln_network
     environment:
       - LAB_FLAG=HPVULN{connect_portal_flag_777}
+      - HPVULN_PROOF_SECRET=${HPVULN_PROOF_SECRET:-}
+      - HP_SERVER_BANNER=nginx/1.2
     restart: always
 
   api:
@@ -53,6 +62,8 @@ services:
       - hpvuln_network
     environment:
       - LAB_FLAG=HPVULN{api_gateway_flag_555}
+      - HPVULN_PROOF_SECRET=${HPVULN_PROOF_SECRET:-}
+      - HP_SERVER_BANNER=nginx/1.2
     restart: always
 
   graph:
@@ -63,6 +74,9 @@ services:
       - "8085:8080"
     networks:
       - hpvuln_network
+    environment:
+      - HPVULN_PROOF_SECRET=${HPVULN_PROOF_SECRET:-}
+      - HP_SERVER_BANNER=nginx/1.2
     restart: always
 
   mobile_api:
@@ -75,6 +89,8 @@ services:
       - hpvuln_network
     environment:
       - LAB_FLAG=HPVULN{mobile_api_flag_444}
+      - HPVULN_PROOF_SECRET=${HPVULN_PROOF_SECRET:-}
+      - HP_SERVER_BANNER=nginx/1.2
     restart: always
 
   infra:
@@ -87,6 +103,8 @@ services:
       - hpvuln_network
     environment:
       - LAB_FLAG=HPVULN{infra_flag_123}
+      - HPVULN_PROOF_SECRET=${HPVULN_PROOF_SECRET:-}
+      - HP_SERVER_BANNER=nginx/1.2
     restart: always
 
   registry:
@@ -97,6 +115,8 @@ services:
       - hpvuln_network
     environment:
       - HPVULN_INTEGRATION_SECRET=dev-secret-key
+      - HPVULN_PROOF_SECRET=${HPVULN_PROOF_SECRET:-}
+      - HP_SERVER_BANNER=nginx/1.2
     restart: always
 
   cloud:
@@ -109,6 +129,8 @@ services:
       - hpvuln_network
     environment:
       - LAB_FLAG=HPVULN{cloud_flag_999}
+      - HPVULN_PROOF_SECRET=${HPVULN_PROOF_SECRET:-}
+      - HP_SERVER_BANNER=nginx/1.2
     restart: always
 
   ad:
@@ -121,6 +143,8 @@ services:
       - hpvuln_network
     environment:
       - LAB_FLAG=HPVULN{ad_flag_777}
+      - HPVULN_PROOF_SECRET=${HPVULN_PROOF_SECRET:-}
+      - HP_SERVER_BANNER=nginx/1.2
     restart: always
 
   k8s:
@@ -133,6 +157,8 @@ services:
       - hpvuln_network
     environment:
       - LAB_FLAG=HPVULN{k8s_flag_321}
+      - HPVULN_PROOF_SECRET=${HPVULN_PROOF_SECRET:-}
+      - HP_SERVER_BANNER=nginx/1.2
     restart: always
 
   wifi:
@@ -145,6 +171,8 @@ services:
       - hpvuln_network
     environment:
       - LAB_FLAG=HPVULN{wifi_flag_111}
+      - HPVULN_PROOF_SECRET=${HPVULN_PROOF_SECRET:-}
+      - HP_SERVER_BANNER=nginx/1.2
     restart: always
 
   ci:
@@ -157,7 +185,18 @@ services:
       - hpvuln_network
     environment:
       - LAB_FLAG=HPVULN{ci_flag_222}
+      - HPVULN_PROOF_SECRET=${HPVULN_PROOF_SECRET:-}
+      - HP_SERVER_BANNER=nginx/1.2
     restart: always
+
+  labs_hub:
+    build: ./labs_hub
+    ports:
+      - "8888:8888"
+    environment:
+      - HPVULN_PROOF_SECRET=${HPVULN_PROOF_SECRET:-}
+      - HP_SERVER_BANNER=nginx/1.2
+    restart: unless-stopped
 
 networks:
   hpvuln_network:

@@ -1,68 +1,62 @@
 {% extends "base.html" %}
+{% block title %}Shopping Cart | HackerPlus Store{% endblock %}
 {% block content %}
-<div style="max-width: 1000px; margin: 0 auto; padding-top: 2rem;">
-    <h1 style="font-size: 2.5rem; font-weight: 600; margin-bottom: 3rem; text-align: center;">Review your bag.</h1>
-    
-    <div style="display: grid; grid-template-columns: 1fr; gap: 2rem; margin-bottom: 4rem;">
-        
-        <div style="border-top: 1px solid var(--border);">
-            {% if products %}
-                {% for product in products %}
-                <div style="display: flex; justify-content: space-between; align-items: center; padding: 2.5rem 0; border-bottom: 1px solid var(--border);">
-                    <div style="display: flex; align-items: center; gap: 2rem;">
-                        <img src="{{ url_for('static', filename='images/' + product.image) }}" alt="{{ product.name }}" style="width: 100px; height: 100px; object-fit: cover; border-radius: 8px;">
-                        <div>
-                            <h3 style="margin: 0 0 0.5rem 0; font-size: 1.4rem;">{{ product.name }}</h3>
-                            <p style="margin: 0; color: var(--text-muted); font-size: 0.95rem;">Product ID: {{ product.id }}</p>
-                        </div>
-                    </div>
-                    <div style="font-weight: 600; font-size: 1.4rem;">${{ "%.2f"|format(product.price) }}</div>
-                </div>
-                {% endfor %}
-            {% else %}
-                <div style="padding: 4rem 0; text-align: center;">
-                    <h3 style="font-size: 1.8rem; font-weight: 500; margin-bottom: 1rem;">Your bag is empty.</h3>
-                    <p style="color: var(--text-muted);">Sign in to see if you have any saved items.</p>
-                </div>
-            {% endif %}
-        </div>
-        
+<section class="shop-section shop-section-top">
+  <div class="container">
+    <div class="section-row-head">
+      <div>
+        <span class="section-tag mono">Step 01 &middot; Review Cart</span>
+        <h1>Shopping Cart</h1>
+      </div>
+      {% if items %}
+      <form method="POST" action="{{ url_for('cart_clear') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <button type="submit" class="btn btn-ghost btn-sm">Clear Cart</button>
+      </form>
+      {% endif %}
     </div>
-    
-    {% if products %}
-    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; padding-bottom: 4rem;">
-        <div>
-            <div style="background: var(--surface); border-radius: 12px; padding: 2rem;">
-                <h3 style="margin-top: 0; font-size: 1.2rem;">Apply Promo Code</h3>
-                <form action="/cart/coupon" method="POST" style="display: flex; gap: 1rem; margin-top: 1rem;">
-                    <input type="text" name="code" placeholder="Enter code" style="flex: 1; padding: 1rem; border-radius: 8px; border: 1px solid var(--border);">
-                    <button type="submit" class="btn btn-outline" style="padding: 1rem 1.5rem; border-radius: 8px;">Apply</button>
-                </form>
-            </div>
-            
-            <form action="/cart/clear" method="POST" style="margin-top: 2rem;">
-                <button type="submit" style="background: none; border: none; color: #ef4444; font-size: 0.95rem; cursor: pointer; text-decoration: underline; padding: 0;">Remove all items</button>
-            </form>
+
+    {% if items %}
+    <div class="cart-layout">
+      <div class="panel-card">
+        {% for item in items %}
+        <div class="cart-row">
+          <img src="{{ url_for('static', filename=item['image']) }}" alt="{{ item['name'] }}" class="cart-thumb" />
+          <div class="cart-item-info">
+            <a href="{{ url_for('product_detail', slug=item['slug']) }}" class="cart-item-title">{{ item['name'] }}</a>
+            <span class="mono cart-item-sku">{{ item['sku'] }} &middot; {{ item['price_cents']|money }} each</span>
+          </div>
+          <form method="POST" action="{{ url_for('cart_update') }}" class="cart-qty-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <input type="hidden" name="product_id" value="{{ item['product_id'] }}" />
+            <input type="number" name="qty" min="0" max="{{ [item['stock'], 20]|min }}" value="{{ item['qty'] }}" aria-label="Quantity for {{ item['name'] }}" />
+            <button type="submit" class="btn btn-ghost btn-sm">Update</button>
+          </form>
+          <strong class="cart-line-total">{{ item['line_total_cents']|money }}</strong>
         </div>
-        
-        <div style="padding-left: 2rem;">
-            <div style="display: flex; justify-content: space-between; margin-bottom: 1rem; font-size: 1.1rem;">
-                <span>Subtotal</span>
-                <span>${{ "%.2f"|format(total) }}</span>
-            </div>
-            <div style="display: flex; justify-content: space-between; margin-bottom: 1.5rem; color: #0071e3; font-size: 1.1rem;">
-                <span>Discount</span>
-                <span>-${{ "%.2f"|format(discount) }}</span>
-            </div>
-            <div style="display: flex; justify-content: space-between; margin-bottom: 2.5rem; font-weight: 600; font-size: 1.8rem; border-top: 1px solid var(--border); padding-top: 1.5rem;">
-                <span>Total</span>
-                <span>${{ "%.2f"|format(final_total) }}</span>
-            </div>
-            
-            <a href="/checkout" class="btn" style="width: 100%; text-align: center; box-sizing: border-box; display: block; padding: 1.2rem; font-size: 1.2rem; border-radius: 12px;">Check Out</a>
+        {% endfor %}
+      </div>
+
+      <aside class="panel-card summary-card">
+        <h3>Order Summary</h3>
+        <div class="summary-rows">
+          <div><span>Subtotal</span><strong>{{ subtotal|money }}</strong></div>
+          <div><span>Estimated Tax (18%)</span><strong>{{ tax|money }}</strong></div>
+          <div><span>Shipping</span><strong class="text-ok">Free</strong></div>
+          <div class="summary-total"><span>Total</span><strong>{{ total|money }}</strong></div>
         </div>
+        <p class="summary-note">All prices are calculated server-side from the product database. Optional Guard Membership can be added at checkout.</p>
+        <a href="{{ url_for('checkout') }}" class="btn btn-red btn-full">Proceed to Checkout &rarr;</a>
+        <a href="{{ url_for('index') }}" class="btn btn-ghost btn-full">Continue Shopping</a>
+      </aside>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <h3>Your cart is empty</h3>
+      <p>Browse our security hardware catalog to add items to your order.</p>
+      <a href="{{ url_for('index') }}" class="btn btn-red">Browse Hardware</a>
     </div>
     {% endif %}
-    
-</div>
+  </div>
+</section>
 {% endblock %}

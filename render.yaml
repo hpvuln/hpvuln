@@ -1,0 +1,40 @@
+services:
+  - type: web
+    name: hpvuln-core
+    runtime: docker
+    plan: free
+    rootDir: ecosystem/core
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: HP_SERVER_BANNER
+        value: nginx/1.2
+      - key: HPVULN_PROOF_SECRET
+        sync: false
+
+  - type: web
+    name: hpvuln-shop
+    runtime: docker
+    plan: free
+    rootDir: ecosystem/shop
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: HP_SERVER_BANNER
+        value: nginx/1.2
+      - key: COOKIE_SECURE
+        value: "1"
+      - key: HPVULN_PROOF_SECRET
+        sync: false
+      - key: SHOP_SECRET_KEY
+        generateValue: true
+      - key: SHOP_ADMIN_EMAIL
+        value: admin@hpvuln.local
+      - key: SHOP_ADMIN_PASSWORD
+        sync: false
+      - key: SHOP_USER_EMAIL
+        value: alex@hpvuln.local
+      - key: SHOP_USER_PASSWORD
+        sync: false

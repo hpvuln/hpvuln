@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Allow: /services
+Allow: /developer
+Allow: /support
+Disallow: /health
+
+Sitemap: https://hpvuln.in/sitemap.xml

@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Order {{ order['order_uid'] }} | HackerPlus Store{% endblock %}
+{% block content %}
+<section class="shop-section shop-section-top">
+  <div class="container">
+    <a href="{{ url_for('orders') }}" class="back-link">&larr; Back to Orders</a>
+
+    <div class="panel-card receipt-card">
+      <div class="section-row-head tight">
+        <div>
+          <span class="section-tag mono">Simulated Receipt</span>
+          <h1>{{ order['order_uid'] }}</h1>
+          <p class="card-sub">Owner UID: <code class="mono-inline">{{ owner['user_uid'] }}</code> &middot; {{ order['created_at'] }}</p>
+        </div>
+        <span class="status-chip status-{{ order['status'] }}">{{ order['status']|upper }}</span>
+      </div>
+
+      <div class="receipt-meta-grid">
+        <div>
+          <span class="mono uid-label">Shipping To</span>
+          <strong>{{ order['shipping_name'] }}</strong>
+          <p>{{ order['shipping_address'] }}<br />{{ order['shipping_city'] }} {{ order['shipping_postal'] }}</p>
+        </div>
+        <div>
+          <span class="mono uid-label">Payment Details</span>
+          <strong>{{ order['payment_method']|upper }}{% if order['payment_last4'] %} &middot; {{ order['payment_last4'] }}{% endif %}</strong>
+          <p>Ref: <code class="mono-inline">{{ order['payment_ref'] }}</code><br />Status: {{ order['payment_status']|upper }}</p>
+        </div>
+      </div>
+
+      <div class="table-wrap section-gap-sm">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Unit Price</th>
+              <th>Qty</th>
+              <th>Line Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for it in items %}
+            <tr>
+              <td>{{ it['product_name'] }}</td>
+              <td>{{ it['unit_price_cents']|money }}</td>
+              <td>{{ it['qty'] }}</td>
+              <td><strong>{{ (it['unit_price_cents'] * it['qty'])|money }}</strong></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="receipt-totals">
+        <div><span>Subtotal</span><strong>{{ order['subtotal_cents']|money }}</strong></div>
+        <div><span>Tax (18%)</span><strong>{{ order['tax_cents']|money }}</strong></div>
+        <div class="summary-total"><span>Total Paid</span><strong>{{ order['total_cents']|money }}</strong></div>
+      </div>
+
+      <div class="section-gap-sm border-top-soft">
+        <h3>Attach Order Receipt / PO Document</h3>
+        <form method="POST" action="{{ url_for('order_upload', order_uid=order['order_uid']) }}" enctype="multipart/form-data" class="inline-upload-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <input type="file" name="file" accept=".png,.jpg,.jpeg,.webp,.pdf" required />
+          <button type="submit" class="btn btn-ghost btn-sm">Upload Document</button>
+        </form>
+        {% if uploads %}
+        <div class="mini-list">
+          {% for up in uploads %}
+          <a href="{{ url_for('serve_upload', upload_uid=up['upload_uid']) }}" class="mini-row">
+            <span>{{ up['original_name'] }}</span>
+            <span class="mono">{{ (up['size_bytes'] / 1024)|round(1) }} KB</span>
+          </a>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

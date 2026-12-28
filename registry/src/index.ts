@@ -8,6 +8,7 @@ import { getLabProvisioner } from './services/LabProvisioner';
 import catalogueRouter from './routes/catalogue';
 import labsRouter from './routes/labs';
 import flagsRouter from './routes/flags';
+import { hpStampMiddleware } from './middleware/hpStamp';
 
 // ============================================================
 // HPVuln — Registry Service Entry Point
@@ -29,9 +30,13 @@ app.use(helmet({
 app.use(cors({
   origin: [HPLABS_ORIGIN, 'http://localhost:3000', 'http://localhost:3001'],
   methods: ['GET', 'POST', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization', 'X-Session-Token'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-Session-Token', 'X-HP-User-Id'],
+  exposedHeaders: ['X-HP-Server-Stamp', 'Server'],
   credentials: false,
 }));
+
+// Rotating per-user, per-request, per-API anti-cheat stamp (`Server: nginx/1.2 (HP-...)`)
+app.use(hpStampMiddleware(process.env.HP_SERVER_BANNER || 'nginx/1.2'));
 
 // ─── Body parsing ─────────────────────────────────────────────
 app.use(express.json({ limit: '1mb' }));

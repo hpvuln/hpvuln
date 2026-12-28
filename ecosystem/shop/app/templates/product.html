@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}{{ product['name'] }} | HackerPlus Store{% endblock %}
+{% block content %}
+<section class="shop-section shop-section-top">
+  <div class="container">
+    <a href="{{ url_for('index') }}" class="back-link">&larr; Back to Catalog</a>
+
+    <div class="detail-grid">
+      <div class="detail-media">
+        <img src="{{ url_for('static', filename=product['image']) }}" alt="{{ product['name'] }}" />
+      </div>
+
+      <div class="detail-info">
+        <div class="detail-chips">
+          <span class="mono detail-chip">{{ product['category'] }}</span>
+          <span class="mono detail-chip">{{ product['sku'] }}</span>
+          {% if product['badge'] %}<span class="prod-badge static">{{ product['badge'] }}</span>{% endif %}
+        </div>
+
+        <h1>{{ product['name'] }}</h1>
+        <div class="detail-price">{{ product['price_cents']|money }}</div>
+        <p class="detail-desc">{{ product['description'] }}</p>
+
+        <div class="detail-stock-row">
+          <span class="status-dot {{ 'warn' if product['stock'] <= 8 else 'ok' }}"></span>
+          <span>{{ product['stock'] }} units available for immediate dispatch</span>
+        </div>
+
+        {% if product['stock'] > 0 %}
+        <form method="POST" action="{{ url_for('cart_add') }}" class="detail-buy-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <input type="hidden" name="product_id" value="{{ product['id'] }}" />
+          <div class="qty-group">
+            <label for="detailQty">Qty</label>
+            <input id="detailQty" name="qty" type="number" min="1" max="{{ [product['stock'], 20]|min }}" value="1" />
+          </div>
+          <button type="submit" class="btn btn-red btn-lg">Add to Cart</button>
+        </form>
+        {% else %}
+        <div class="alert alert-error">Currently out of stock.</div>
+        {% endif %}
+
+        {% if specs %}
+        <div class="specs-card">
+          <h3>Technical Specifications</h3>
+          <dl class="specs-list">
+            {% for k, v in specs.items() %}
+            <div>
+              <dt>{{ k }}</dt>
+              <dd>{{ v }}</dd>
+            </div>
+            {% endfor %}
+          </dl>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if related %}
+    <div class="related-block">
+      <h2>More in {{ product['category'] }}</h2>
+      <div class="product-grid product-grid-3">
+        {% for p in related %}
+        <article class="prod-card why-card">
+          <a href="{{ url_for('product_detail', slug=p['slug']) }}" class="prod-img-wrap">
+            <img src="{{ url_for('static', filename=p['image']) }}" alt="{{ p['name'] }}" loading="lazy" />
+          </a>
+          <div class="prod-body">
+            <h3><a href="{{ url_for('product_detail', slug=p['slug']) }}">{{ p['name'] }}</a></h3>
+            <div class="prod-foot">
+              <strong class="prod-price">{{ p['price_cents']|money }}</strong>
+              <a href="{{ url_for('product_detail', slug=p['slug']) }}" class="btn btn-ghost btn-sm">View</a>
+            </div>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

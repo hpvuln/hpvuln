@@ -87,6 +87,11 @@ export class LabProvisioner {
         `LAB_ID=${entry.labId}`,
         `LAB_USER_ID=${session.userId}`,
       ];
+      const proofSecret = process.env.HPVULN_PROOF_SECRET?.trim();
+      if (proofSecret) {
+        env.push(`HPVULN_PROOF_SECRET=${proofSecret}`);
+        env.push(`HP_SERVER_BANNER=${(process.env.HP_SERVER_BANNER || 'nginx/1.2').trim()}`);
+      }
 
       // 5. Start container
       const containerPort = `${entry.targetPort}/tcp`;

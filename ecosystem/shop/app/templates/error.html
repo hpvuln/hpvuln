@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} {{ title }} | HackerPlus Store{% endblock %}
+{% block content %}
+<section class="auth-stage">
+  <div class="auth-card centered">
+    <span class="section-tag mono">HTTP {{ code }}</span>
+    <div class="error-code gradient-text">{{ code }}</div>
+    <h1>{{ title }}</h1>
+    <p class="auth-sub">{{ message }}</p>
+    <div class="btn-row centered">
+      <a href="{{ url_for('index') }}" class="btn btn-red">Back to Store</a>
+      <a href="{{ url_for('profile') }}" class="btn btn-ghost">Account Panel</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

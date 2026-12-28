@@ -8,6 +8,48 @@ from flask import Flask, request, jsonify, make_response, redirect, render_templ
 app = Flask(__name__)
 app.secret_key = 'HPVuln-ci-secret'
 
+import os as _hp_os, hashlib as _hp_hashlib, hmac as _hp_hmac, secrets as _hp_secrets, time as _hp_time
+
+@app.after_request
+def _hp_rotating_stamp(response):
+    _secret = _hp_os.environ.get("HPVULN_PROOF_SECRET", "").strip()
+    if not _secret:
+        return response
+    from flask import request as _hp_request, session as _hp_session
+    _tag = (_hp_os.environ.get("HP_SERVER_BANNER") or "nginx/1.2").strip() or "nginx/1.2"
+    try:
+        _sess_uid = _hp_session.get("user_id") or _hp_session.get("userId") or ""
+    except Exception:
+        _sess_uid = ""
+    _uid = "anonymous"
+    for _cand in (
+        _hp_request.headers.get("X-HP-User-Id"),
+        _hp_request.cookies.get("hp_user_id"),
+        _sess_uid,
+        _hp_request.args.get("hunter"),
+    ):
+        _s = str(_cand if _cand is not None else "").strip()
+        if _s:
+            _uid = _s
+            break
+    _raw_path = (_hp_request.path or "/").strip().split("?")[0].split("#")[0].rstrip("/")
+    _path = (_raw_path if _raw_path.startswith("/") else "/" + _raw_path).lower() or "/"
+    _nonce = _hp_secrets.token_hex(3).upper()
+    _ts_hex = f"{int(_hp_time.time()):08X}"
+    _canon = f"{_uid}|{_hp_request.method.strip().upper()}|{_path}|{response.status_code}|{_tag.lower()}|{_nonce}|{_ts_hex}"
+    _sig = _hp_hmac.new(_secret.encode("utf-8"), _canon.encode("utf-8"), _hp_hashlib.sha256).hexdigest()[:12].upper()
+    _token = f"HP-{_nonce}-{_ts_hex}-{_sig}"
+    response.headers["Server"] = f"{_tag} ({_token})" if _tag else _token
+    response.headers["X-HP-Server-Stamp"] = _token
+    _expose = [p.strip() for p in response.headers.get("Access-Control-Expose-Headers", "").split(",") if p.strip()]
+    _expose_low = {p.lower() for p in _expose}
+    if "x-hp-server-stamp" not in _expose_low:
+        _expose.append("X-HP-Server-Stamp")
+    if "server" not in _expose_low:
+        _expose.append("Server")
+    response.headers["Access-Control-Expose-Headers"] = ", ".join(_expose)
+    return response
+
 DATABASE = '/data/hpvuln.db'
 
 def get_db():

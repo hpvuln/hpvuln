@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" width="640" height="480">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#8B5CF6"/>
+      <stop offset="100%" stop-color="#FF3358"/>
+    </linearGradient>
+    <radialGradient id="a1" cx="22%" cy="22%" r="60%">
+      <stop offset="0%" stop-color="#8B5CF6" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#8B5CF6" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="a2" cx="80%" cy="80%" r="60%">
+      <stop offset="0%" stop-color="#FF3358" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#FF3358" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="rgba(255,255,255,0.04)" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="640" height="480" fill="#07090E"/>
+  <rect width="640" height="480" fill="url(#grid)"/>
+  <rect width="640" height="480" fill="url(#a1)"/>
+  <rect width="640" height="480" fill="url(#a2)"/>
+  <rect x="136" y="148" width="368" height="70" rx="10" fill="#121826" stroke="url(#g)" stroke-width="2.5"/>
+        <rect x="136" y="228" width="368" height="70" rx="10" fill="#0D121E" stroke="rgba(255,255,255,0.16)" stroke-width="1.5"/>
+        <g fill="#07090E" stroke="rgba(255,255,255,0.14)">
+          <rect x="158" y="166" width="54" height="34" rx="4"/><rect x="220" y="166" width="54" height="34" rx="4"/>
+          <rect x="282" y="166" width="54" height="34" rx="4"/><rect x="344" y="166" width="54" height="34" rx="4"/>
+          <rect x="158" y="246" width="54" height="34" rx="4"/><rect x="220" y="246" width="54" height="34" rx="4"/>
+          <rect x="282" y="246" width="54" height="34" rx="4"/><rect x="344" y="246" width="54" height="34" rx="4"/>
+        </g>
+        <circle cx="436" cy="183" r="5" fill="#34D399"/><circle cx="456" cy="183" r="5" fill="#8B5CF6"/><circle cx="476" cy="183" r="5" fill="#FF3358"/>
+        <circle cx="436" cy="263" r="5" fill="#34D399"/><circle cx="456" cy="263" r="5" fill="#38BDF8"/><circle cx="476" cy="263" r="5" fill="#34D399"/>
+  <rect x="24" y="424" width="132" height="30" rx="8" fill="rgba(3,4,6,0.75)" stroke="rgba(255,255,255,0.12)"/>
+  <text x="90" y="443" text-anchor="middle" fill="#CBD5E1" font-family="monospace" font-size="11" letter-spacing="1.2">HP-SRV-1U</text>
+  <rect x="470" y="424" width="146" height="30" rx="8" fill="rgba(3,4,6,0.75)" stroke="rgba(255,255,255,0.12)"/>
+  <text x="543" y="443" text-anchor="middle" fill="#E2E8F0" font-family="monospace" font-size="10.5" letter-spacing="1">16C · 64GB ECC</text>
+</svg>

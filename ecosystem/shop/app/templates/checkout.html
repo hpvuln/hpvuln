@@ -1,55 +1,148 @@
 {% extends "base.html" %}
+{% block title %}Checkout &amp; Payment | HackerPlus Store{% endblock %}
 {% block content %}
-<div style="max-width: 600px; margin: 0 auto; padding-top: 2rem;">
-    <h2 style="font-size: 2.5rem; font-weight: 600; margin-bottom: 2rem; text-align: center;">Checkout</h2>
-    
-    <div style="background: var(--surface); border-radius: 12px; padding: 3rem;">
-        <form action="/checkout" method="POST">
-            <input type="hidden" name="subtotal" value="{{ total }}">
-            
-            <div style="margin-bottom: 3rem;">
-                <h3 style="font-size: 1.4rem; margin-top: 0; margin-bottom: 1.5rem; border-bottom: 1px solid var(--border); padding-bottom: 1rem;">Shipping Options</h3>
-                
-                <label style="display: flex; align-items: center; justify-content: space-between; padding: 1.5rem; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 1rem; cursor: pointer; background: var(--bg);">
-                    <div style="display: flex; align-items: center; gap: 1rem;">
-                        <input type="radio" id="standard" name="shipping_cost" value="5.00" checked style="width: auto;">
-                        <div>
-                            <div style="font-weight: 600;">Standard Delivery</div>
-                            <div style="font-size: 0.85rem; color: var(--text-muted);">Delivers in 3-5 business days</div>
-                        </div>
-                    </div>
-                    <div style="font-weight: 600;">$5.00</div>
-                </label>
-                
-                <label style="display: flex; align-items: center; justify-content: space-between; padding: 1.5rem; border: 1px solid var(--border); border-radius: 8px; cursor: pointer; background: var(--bg);">
-                    <div style="display: flex; align-items: center; gap: 1rem;">
-                        <input type="radio" id="express" name="shipping_cost" value="15.00" style="width: auto;">
-                        <div>
-                            <div style="font-weight: 600;">Express Delivery</div>
-                            <div style="font-size: 0.85rem; color: var(--text-muted);">Delivers tomorrow</div>
-                        </div>
-                    </div>
-                    <div style="font-weight: 600;">$15.00</div>
-                </label>
-            </div>
-            
-            <div style="margin-bottom: 3rem;">
-                <h3 style="font-size: 1.4rem; margin-top: 0; margin-bottom: 1.5rem; border-bottom: 1px solid var(--border); padding-bottom: 1rem;">HPVuln Rewards</h3>
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; background: var(--bg); padding: 1.5rem; border-radius: 8px; border: 1px solid var(--border);">
-                    <div>
-                        <div style="font-weight: 600;">Available Points</div>
-                        <div style="font-size: 0.85rem; color: var(--text-muted);">10 points = $1.00 off</div>
-                    </div>
-                    <div style="font-size: 1.5rem; font-weight: 600; color: var(--primary);">{{ user.loyalty_points }}</div>
-                </div>
-                
-                <label style="display: block; font-weight: 500; margin-bottom: 0.5rem;">Points to apply to this order:</label>
-                <input type="number" name="points_applied" value="0" min="0" style="width: 100%; padding: 1.2rem; font-size: 1.1rem; border-radius: 8px; border: 1px solid var(--border);">
-            </div>
-            
-            <button type="submit" class="btn" style="width: 100%; font-size: 1.2rem; padding: 1.2rem; border-radius: 12px; margin-top: 1rem;">Place Order</button>
-        </form>
+<section class="shop-section shop-section-top">
+  <div class="container">
+    <div class="page-head-tight">
+      <span class="section-tag mono">Step 02 &middot; Checkout &amp; Simulated Gateway</span>
+      <h1>Complete Your Order</h1>
+      <p>Simulated payment flow only. Card numbers are validated via Luhn check and never persisted—only the last 4 digits and a reference ID are recorded.</p>
     </div>
-</div>
-{% endblock %}
 
+    {% if error %}
+    <div class="alert alert-error" role="alert">{{ error }}</div>
+    {% endif %}
+
+    <form method="POST" action="{{ url_for('checkout') }}" class="checkout-layout" id="checkoutForm">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+      <div class="checkout-steps">
+        <!-- 1. Shipping -->
+        <div class="panel-card">
+          <h3><span class="step-num">01</span> Shipping Details</h3>
+          <div class="form-grid-2">
+            <div class="form-group span-2">
+              <label for="shipName">Recipient Full Name</label>
+              <input id="shipName" name="shipping_name" type="text" value="{{ current_user['full_name'] }}" required />
+            </div>
+            <div class="form-group span-2">
+              <label for="shipAddr">Street Address</label>
+              <input id="shipAddr" name="shipping_address" type="text" placeholder="140 Cyber Park Ave, Suite 400" required />
+            </div>
+            <div class="form-group">
+              <label for="shipCity">City</label>
+              <input id="shipCity" name="shipping_city" type="text" placeholder="Hyderabad" required />
+            </div>
+            <div class="form-group">
+              <label for="shipPostal">Postal Code</label>
+              <input id="shipPostal" name="shipping_postal" type="text" placeholder="500081" required />
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Simulated Payment Gateway -->
+        <div class="panel-card">
+          <h3><span class="step-num">02</span> Simulated Payment Gateway</h3>
+          <div class="pay-tabs" role="radiogroup" aria-label="Payment method">
+            <label class="pay-tab active">
+              <input type="radio" name="payment_method" value="card" checked data-pay-tab="card" />
+              <span>Card (Luhn)</span>
+            </label>
+            <label class="pay-tab">
+              <input type="radio" name="payment_method" value="upi" data-pay-tab="upi" />
+              <span>UPI Handle</span>
+            </label>
+            <label class="pay-tab">
+              <input type="radio" name="payment_method" value="bank" data-pay-tab="bank" />
+              <span>Corporate Bank</span>
+            </label>
+          </div>
+
+          <div class="pay-panel" data-pay-panel="card">
+            <div class="form-grid-2">
+              <div class="form-group span-2">
+                <label for="cardNumber">Card Number (Simulated)</label>
+                <input id="cardNumber" name="card_number" type="text" inputmode="numeric" autocomplete="off" placeholder="4242 4242 4242 4242" />
+              </div>
+              <div class="form-group">
+                <label for="cardExpiry">Expiry (MM/YY)</label>
+                <input id="cardExpiry" name="card_expiry" type="text" autocomplete="off" placeholder="12/28" />
+              </div>
+              <div class="form-group">
+                <label for="cardCvv">Security Code</label>
+                <input id="cardCvv" name="card_cvv" type="password" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="123" />
+              </div>
+            </div>
+          </div>
+
+          <div class="pay-panel is-hidden" data-pay-panel="upi">
+            <div class="form-group">
+              <label for="upiId">UPI ID</label>
+              <input id="upiId" name="upi_id" type="text" placeholder="alex@okaxis" />
+            </div>
+          </div>
+
+          <div class="pay-panel is-hidden" data-pay-panel="bank">
+            <div class="form-group">
+              <label for="bankTail">Last 4 Digits of Corporate Settlement Account</label>
+              <input id="bankTail" name="bank_account_tail" type="text" maxlength="4" inputmode="numeric" placeholder="4821" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Optional Subscription Add-on -->
+        <div class="panel-card">
+          <div class="sub-step-head">
+            <h3><span class="step-num">03</span> Optional Guard Subscription</h3>
+            <select name="billing_cycle" id="billingCycle" aria-label="Billing cycle">
+              <option value="monthly">Monthly Billing</option>
+              <option value="annual">Annual Billing (Save 20%)</option>
+            </select>
+          </div>
+          <div class="sub-options">
+            <label class="sub-opt active">
+              <input type="radio" name="subscription_plan" value="none" checked />
+              <div>
+                <strong>No Membership Add-On</strong>
+                <span>Standard 1-year limited warranty</span>
+              </div>
+              <strong class="sub-opt-price">$0.00</strong>
+            </label>
+            {% for code, plan in plans.items() %}
+            <label class="sub-opt">
+              <input type="radio" name="subscription_plan" value="{{ code }}" />
+              <div>
+                <strong>{{ plan['name'] }}</strong>
+                <span>{{ plan['tagline'] }}</span>
+              </div>
+              <strong class="sub-opt-price" data-monthly="{{ plan['monthly_cents'] }}" data-annual="{{ plan['annual_cents'] }}">{{ plan['monthly_cents']|money }}</strong>
+            </label>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Sticky Order Summary -->
+      <aside class="panel-card summary-card sticky-aside">
+        <h3>Order Summary</h3>
+        <div class="checkout-items">
+          {% for item in items %}
+          <div class="checkout-item-row">
+            <span>{{ item['qty'] }} &times; {{ item['name'] }}</span>
+            <strong>{{ item['line_total_cents']|money }}</strong>
+          </div>
+          {% endfor %}
+        </div>
+        <div class="summary-rows">
+          <div><span>Hardware Subtotal</span><strong id="coSub" data-cents="{{ subtotal }}">{{ subtotal|money }}</strong></div>
+          <div><span>Subscription Add-On</span><strong id="coPlan">$0.00</strong></div>
+          <div><span>Tax (18%)</span><strong id="coTax">{{ tax|money }}</strong></div>
+          <div class="summary-total"><span>Total Due</span><strong id="coTotal">{{ total|money }}</strong></div>
+        </div>
+        <button type="submit" class="btn btn-red btn-full btn-lg">Authorize Simulated Payment</button>
+        <p class="summary-note">Order ID (<span class="mono-inline">ord_&lt;uuid&gt;</span>) is generated server-side upon confirmation.</p>
+      </aside>
+    </form>
+  </div>
+</section>
+{% endblock %}

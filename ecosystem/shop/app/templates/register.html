@@ -1,23 +1,49 @@
 {% extends "base.html" %}
+{% block title %}Create Account | HackerPlus Store{% endblock %}
 {% block content %}
-<div style="display: flex; justify-content: center; align-items: center; min-height: 60vh;">
-    <div style="width: 100%; max-width: 400px; text-align: center;">
-        <img src="/static/images/logo.png?v=3" style="height: 60px; margin-bottom: 1rem;" alt="HPVuln"><h2 style="font-size: 2rem; font-weight: 600; margin-bottom: 0.5rem;">Create Your HPVuln ID</h2>
-        <p style="color: var(--text-muted); margin-bottom: 2rem;">One ID is all you need to access all HPVuln services.</p>
-        <form method="POST">
-            <div style="margin-bottom: 1rem; text-align: left;">
-                <input type="text" name="username" placeholder="name@example.com" required style="padding: 1.2rem; font-size: 1.1rem; border-radius: 12px;">
-            </div>
-            <div style="margin-bottom: 2rem; text-align: left;">
-                <input type="password" name="password" placeholder="Password" required style="padding: 1.2rem; font-size: 1.1rem; border-radius: 12px;">
-            </div>
-            <button type="submit" class="btn" style="width: 100%; padding: 1.2rem; font-size: 1.1rem; border-radius: 12px; margin-bottom: 1.5rem;">Continue</button>
-        </form>
-        <div style="font-size: 0.95rem;">
-            <span style="color: var(--text-muted);">Already have an ID?</span> <a href="{{ url_for('login') }}" style="color: var(--primary); text-decoration: none;">Sign in here.</a>
-        </div>
-    </div>
-</div>
+<section class="auth-stage">
+  <div class="auth-card">
+    <span class="section-tag mono">Unique UUID Provisioning</span>
+    <h1>Create Account</h1>
+    <p class="auth-sub">Every account receives a unique immutable User ID (<span class="mono-inline">usr_&lt;uuid&gt;</span>) isolating your orders, subscriptions, and uploads.</p>
+
+    {% if error %}
+    <div class="alert alert-error" role="alert">{{ error }}</div>
+    {% endif %}
+
+    <form method="POST" action="{{ url_for('register') }}" class="form-stack">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+      <div class="form-group">
+        <label for="regName">Full Name</label>
+        <input id="regName" name="full_name" type="text" autocomplete="name" minlength="2" maxlength="80" placeholder="Alex Rivera" required />
+      </div>
+
+      <div class="form-group">
+        <label for="regUsername">Username</label>
+        <input id="regUsername" name="username" type="text" autocomplete="username" minlength="3" maxlength="32" placeholder="alex.rivera" required />
+      </div>
+
+      <div class="form-group">
+        <label for="regEmail">Email Address</label>
+        <input id="regEmail" name="email" type="email" autocomplete="email" placeholder="alex@company.com" required />
+      </div>
+
+      <div class="form-group">
+        <label for="regPassword">Password</label>
+        <input id="regPassword" name="password" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 chars, letter + number" data-strength-target="regStrength" required />
+        <div id="regStrength" class="pw-strength" aria-live="polite"></div>
+      </div>
+
+      <div class="form-group">
+        <label for="regConfirm">Confirm Password</label>
+        <input id="regConfirm" name="confirm_password" type="password" autocomplete="new-password" minlength="8" placeholder="Repeat password" required />
+      </div>
+
+      <button type="submit" class="btn btn-red btn-full">Create Account</button>
+    </form>
+
+    <p class="auth-footer-link">Already registered? <a href="{{ url_for('login') }}" class="prose-link">Sign in</a></p>
+  </div>
+</section>
 {% endblock %}
-
-

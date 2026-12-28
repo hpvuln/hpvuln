@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Guard Subscriptions | HackerPlus Store{% endblock %}
+{% block content %}
+<section class="shop-hero shop-hero-compact">
+  <div class="hero-cmd-grid" aria-hidden="true"></div>
+  <div class="container shop-hero-inner">
+    <span class="section-tag mono">01 &middot; Membership Plans</span>
+    <h1 class="shop-hero-title">Guard <span class="gradient-text">Subscriptions</span></h1>
+    <p class="shop-hero-sub">Add extended hardware warranties, insured express shipping, and recurring discounts to your account. All billing is simulated.</p>
+
+    <div class="cycle-toggle" role="group" aria-label="Billing frequency">
+      <button type="button" class="cycle-btn active" data-cycle-btn="monthly">Monthly</button>
+      <button type="button" class="cycle-btn" data-cycle-btn="annual">Annual &middot; Save 20%</button>
+    </div>
+  </div>
+</section>
+
+<section class="shop-section">
+  <div class="container">
+    <div class="pricing-grid">
+      {% for code, plan in plans.items() %}
+      <article class="pricing-card why-card {{ 'featured' if plan.get('recommended') else '' }}">
+        <div class="pricing-card-head">
+          <h3>{{ plan['name'] }}</h3>
+          {% if plan.get('recommended') %}<span class="pricing-badge">Recommended</span>{% endif %}
+        </div>
+        <p class="pricing-sub">{{ plan['tagline'] }}</p>
+        <div class="pricing-amount" data-plan-price data-monthly="{{ plan['monthly_cents'] }}" data-annual="{{ plan['annual_cents'] }}">
+          {{ plan['monthly_cents']|money }}<span>/mo</span>
+        </div>
+        <ul class="pricing-features">
+          {% for feat in plan['features'] %}
+          <li>
+            <svg class="hp-svg hp-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+            {{ feat }}
+          </li>
+          {% endfor %}
+        </ul>
+
+        {% if active_sub and active_sub['plan_code'] == code %}
+        <span class="btn btn-ghost btn-full disabled-pill">Active Plan</span>
+        {% else %}
+        <form method="POST" action="{{ url_for('subscription_activate') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <input type="hidden" name="plan_code" value="{{ code }}" />
+          <input type="hidden" name="billing_cycle" value="monthly" data-cycle-input />
+          <button type="submit" class="btn {{ 'btn-red' if plan.get('recommended') else 'btn-ghost' }} btn-full">
+            Activate {{ plan['name'] }}
+          </button>
+        </form>
+        {% endif %}
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

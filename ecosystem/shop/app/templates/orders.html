@@ -1,42 +1,52 @@
 {% extends "base.html" %}
+{% block title %}Order History | HackerPlus Store{% endblock %}
 {% block content %}
-<div style="max-width: 1000px; margin: 0 auto; padding-top: 2rem;">
-    <h2 style="font-size: 2.5rem; font-weight: 600; margin-bottom: 3rem; text-align: center;">Order History</h2>
-    
-    <div class="card" style="padding: 3rem;">
-        <form method="GET" style="margin-bottom: 3rem; display: flex; gap: 1rem; align-items: flex-end; background: var(--bg); padding: 1.5rem; border-radius: 12px; border: 1px solid var(--border);">
-            <div style="flex: 1;">
-                <label style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-muted); margin-bottom: 0.5rem; text-transform: uppercase; letter-spacing: 1px;">Filter by Status</label>
-                <input type="text" name="status" placeholder="e.g. delivered, processing..." value="{{ request.args.get('status', '') }}" style="padding: 1rem; border-radius: 8px;">
-            </div>
-            <button type="submit" class="btn" style="padding: 1rem 2rem; border-radius: 8px;">Apply Filter</button>
-            <a href="/profile/orders" class="btn btn-outline" style="padding: 1rem 2rem; border-radius: 8px;">Clear</a>
-        </form>
-        
-        <table style="width: 100%; border-collapse: collapse; text-align: left;">
-            <thead>
-                <tr style="border-bottom: 1px solid var(--border);">
-                    <th style="padding: 1rem; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); font-weight: 600;">Order ID</th>
-                    <th style="padding: 1rem; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); font-weight: 600;">Date</th>
-                    <th style="padding: 1rem; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); font-weight: 600;">Total</th>
-                    <th style="padding: 1rem; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); font-weight: 600;">Status</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for order in orders %}
-                <tr style="border-bottom: 1px solid var(--border); transition: background 0.2s;">
-                    <td style="padding: 1.5rem 1rem; font-weight: 600; font-family: monospace;">#{{ "%06d"|format(order.id) }}</td>
-                    <td style="padding: 1.5rem 1rem; color: var(--text-muted);">{{ order.created_at.split(' ')[0] if order.created_at else '' }}</td>
-                    <td style="padding: 1.5rem 1rem; font-weight: 600; font-size: 1.1rem;">${{ "%.2f"|format(order.total) }}</td>
-                    <td style="padding: 1.5rem 1rem;">
-                        <span style="background: rgba(0, 113, 227, 0.1); color: var(--primary); padding: 0.4rem 0.8rem; border-radius: 20px; font-size: 0.85rem; font-weight: 500; text-transform: capitalize;">{{ order.status }}</span>
-                    </td>
-                </tr>
-                {% else %}
-                <tr><td colspan="4" style="padding: 4rem; text-align: center; color: var(--text-muted); font-size: 1.1rem;">No recent orders found.</td></tr>
-                {% endfor %}
-            </tbody>
-        </table>
+<section class="shop-section shop-section-top">
+  <div class="container">
+    <div class="page-head-tight">
+      <span class="section-tag mono">Account Orders</span>
+      <h1>Order History</h1>
+      <p>Scoped strictly to your unique User ID ({{ current_user['user_uid'] }}).</p>
     </div>
-</div>
+
+    {% if orders %}
+    <div class="panel-card">
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Reference</th>
+              <th>Date</th>
+              <th>Method</th>
+              <th>Status</th>
+              <th>Total</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for o in orders %}
+            <tr>
+              <td class="mono-cell">{{ o['order_uid'] }}</td>
+              <td class="mono-cell">{{ o['payment_ref'] }}</td>
+              <td>{{ o['created_at'] }}</td>
+              <td>{{ o['payment_method']|upper }}{% if o['payment_last4'] %} &middot; {{ o['payment_last4'] }}{% endif %}</td>
+              <td><span class="status-chip status-{{ o['status'] }}">{{ o['status'] }}</span></td>
+              <td><strong>{{ o['total_cents']|money }}</strong></td>
+              <td><a href="{{ url_for('order_detail', order_uid=o['order_uid']) }}" class="btn btn-ghost btn-xs">View Receipt</a></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <h3>No orders yet</h3>
+      <p>Orders you complete through checkout will appear here with downloadable receipts.</p>
+      <a href="{{ url_for('index') }}" class="btn btn-red">Shop Hardware</a>
+    </div>
+    {% endif %}
+  </div>
+</section>
 {% endblock %}

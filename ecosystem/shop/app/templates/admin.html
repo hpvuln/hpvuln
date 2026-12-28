@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+{% block title %}Admin Console | HackerPlus Store{% endblock %}
+{% block content %}
+<section class="shop-section shop-section-top">
+  <div class="container">
+    <div class="page-head-tight">
+      <span class="section-tag mono">RBAC Protected &middot; Administrator Console</span>
+      <h1>Store <span class="gradient-text">Admin Panel</span></h1>
+      <p>Manage registered accounts by unique UUID, monitor order fulfillment, update hardware inventory, and review security audit logs.</p>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="panel-card kpi-card"><span class="mono">Simulated Revenue</span><strong>{{ kpis['revenue_cents']|money }}</strong></div>
+      <div class="panel-card kpi-card"><span class="mono">Registered Users</span><strong>{{ kpis['users'] }}</strong></div>
+      <div class="panel-card kpi-card"><span class="mono">Total Orders</span><strong>{{ kpis['orders'] }}</strong></div>
+      <div class="panel-card kpi-card"><span class="mono">Active Subscriptions</span><strong>{{ kpis['active_subs'] }}</strong></div>
+    </div>
+
+    <!-- Users Management -->
+    <div class="panel-card section-gap" id="users">
+      <h3>Users &amp; Unique User IDs</h3>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Unique User ID</th>
+              <th>User</th>
+              <th>Plan</th>
+              <th>Orders</th>
+              <th>Role &amp; Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for u in users %}
+            <tr>
+              <td class="mono-cell">{{ u['user_uid'] }}</td>
+              <td><strong>{{ u['full_name'] }}</strong><br /><span class="muted-small">{{ u['email'] }}</span></td>
+              <td>{{ u['active_plan'] or '—' }}</td>
+              <td>{{ u['order_count'] }}</td>
+              <td>
+                {% if u['id'] == current_user['id'] %}
+                <span class="role-badge role-admin">ADMIN (YOU)</span>
+                {% else %}
+                <form method="POST" action="{{ url_for('admin_update_user', user_uid=u['user_uid']) }}" class="admin-inline-form">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                  <select name="role" aria-label="Role for {{ u['email'] }}">
+                    <option value="user" {{ 'selected' if u['role'] == 'user' else '' }}>user</option>
+                    <option value="admin" {{ 'selected' if u['role'] == 'admin' else '' }}>admin</option>
+                  </select>
+                  <select name="is_active" aria-label="Status for {{ u['email'] }}">
+                    <option value="1" {{ 'selected' if u['is_active'] == 1 else '' }}>active</option>
+                    <option value="0" {{ 'selected' if u['is_active'] == 0 else '' }}>disabled</option>
+                  </select>
+                  <button type="submit" class="btn btn-ghost btn-xs">Save</button>
+                </form>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Orders -->
+    <div class="panel-card section-gap" id="orders">
+      <h3>Orders Management</h3>
+      {% if orders %}
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Customer</th>
+              <th>Total</th>
+              <th>Fulfillment Status</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for o in orders %}
+            <tr>
+              <td class="mono-cell">{{ o['order_uid'] }}</td>
+              <td>{{ o['email'] }}<br /><span class="mono muted-small">{{ o['user_uid'] }}</span></td>
+              <td><strong>{{ o['total_cents']|money }}</strong></td>
+              <td>
+                <form method="POST" action="{{ url_for('admin_order_status', order_uid=o['order_uid']) }}" class="admin-inline-form">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                  <select name="status" aria-label="Status for {{ o['order_uid'] }}">
+                    {% for st in order_statuses %}
+                    <option value="{{ st }}" {{ 'selected' if o['status'] == st else '' }}>{{ st }}</option>
+                    {% endfor %}
+                  </select>
+                  <button type="submit" class="btn btn-ghost btn-xs">Update</button>
+                </form>
+              </td>
+              <td><a href="{{ url_for('order_detail', order_uid=o['order_uid']) }}" class="prose-link">View</a></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="card-sub">No orders have been placed yet.</p>
+      {% endif %}
+    </div>
+
+    <!-- Inventory -->
+    <div class="panel-card section-gap" id="inventory">
+      <h3>Hardware Inventory</h3>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>SKU</th>
+              <th>Product</th>
+              <th>Category</th>
+              <th>Price &amp; Stock</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in products %}
+            <tr>
+              <td class="mono-cell">{{ p['sku'] }}</td>
+              <td><strong>{{ p['name'] }}</strong></td>
+              <td>{{ p['category'] }}</td>
+              <td>
+                <form method="POST" action="{{ url_for('admin_update_product', product_id=p['id']) }}" class="admin-inline-form">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                  <input name="price" type="number" step="0.01" min="0" value="{{ '%.2f' % (p['price_cents'] / 100) }}" aria-label="Price for {{ p['name'] }}" class="num-in" />
+                  <input name="stock" type="number" min="0" value="{{ p['stock'] }}" aria-label="Stock for {{ p['name'] }}" class="num-in" />
+                  <button type="submit" class="btn btn-ghost btn-xs">Save</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Uploads & Audit Logs -->
+    <div class="profile-grid section-gap">
+      <div class="panel-card">
+        <h3>Uploaded Files Audit</h3>
+        {% if uploads %}
+        <div class="mini-list">
+          {% for up in uploads %}
+          <a href="{{ url_for('serve_upload', upload_uid=up['upload_uid']) }}" class="mini-row">
+            <span>{{ up['original_name'] }} <em class="mono">({{ up['purpose'] }})</em><br /><small class="muted-small">{{ up['email'] }}</small></span>
+            <span class="mono">{{ (up['size_bytes'] / 1024)|round(1) }} KB</span>
+          </a>
+          {% endfor %}
+        </div>
+        {% else %}
+        <p class="card-sub">No files uploaded yet.</p>
+        {% endif %}
+      </div>
+
+      <div class="panel-card">
+        <h3>Security Audit Log</h3>
+        <div class="mini-list">
+          {% for l in logs %}
+          <div class="mini-row static">
+            <span><strong class="mono-inline">{{ l['event_type'] }}</strong><br /><small class="muted-small">{{ l['detail'] }}</small></span>
+            <span class="mono muted-small">{{ l['created_at'] }}</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
